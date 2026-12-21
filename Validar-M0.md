@@ -86,6 +86,25 @@ cargo +1.96.1 test --locked -p poimen-cli --test durable_state -- --nocapture
 
 La prueba recupera un mensaje confirmado en WAL, conserva IDs, rechaza un segundo escritor y comprueba que una base anterior no sustituya a una ya activada. La pantalla en vivo aún depende de su holder. Lee la [guía de migración y retirada](https://github.com/poimEngine/poimen/blob/0da809ba4979f19ce82a30f75b8426f109151ced/docs/manual/estado-local.md) antes de actualizar. Conserva el runtime anterior hasta validar la migración. Evita copiar solo `state.db` con la base abierta.
 
+## P02a · Comprobar dos escrituras simultáneas
+
+Prepara el [PR #195](https://github.com/poimEngine/poimen/pull/195) con `numero=195`. Esta prueba usa la API interna del escritor. Todavía no hay un comando de usuario para editar recursos v2.
+
+```bash
+cargo +1.96.1 test --locked -p poimen-daemon --test resources
+```
+
+Dos operaciones leen la misma versión. Una puede escribir y la otra recibe un conflicto. Quien reciba el conflicto debe volver a leer el recurso antes de decidir si aún hace falta el cambio.
+
+| Paso | Versión | Generación |
+| --- | ---: | ---: |
+| Crear la tarea | 1 | 1 |
+| Modificar la especificación | 2 | 2 |
+| Registrar la observación de la generación 2 | 3 | 2 |
+| Repetir la misma observación | 3 | 2 |
+
+La prueba también intenta cambiar el propietario y borrar el recurso con una limpieza pendiente. Ambas operaciones deben fallar. La [guía de recursos](https://github.com/poimEngine/poimen/blob/d1a1fac6751345e229d50857b23fb0fda8725856/docs/manual/recursos-versionados.md) detalla cómo solicitar el borrado, completar los finalizadores y comprobar que el UID retirado no se reutilice. El registro de eventos y la reconstrucción corresponden a [P02b](https://github.com/poimEngine/poimen/issues/137).
+
 ## Otras revisiones del hito
 
 - [Creación concurrente](https://github.com/poimEngine/poimen/pull/186), [destinos SSH](https://github.com/poimEngine/poimen/pull/187) y [límites de configuración Lua](https://github.com/poimEngine/poimen/pull/188). Ejecuta `cargo +1.96.1 test --workspace --locked` en la rama que estés evaluando.
