@@ -2,6 +2,8 @@
 
 Poimen lee `config.toml` y admite `init.lua` de usuario para ajustes dinámicos. Puedes cambiar temas y atajos sin recompilar. La versión documentada no carga plugins de terceros ni interpreta YAML.
 
+El [hito M8](https://github.com/poimEngine/poimen/milestone/16) recoge el trabajo previsto para los plugins locales. Mientras esté en desarrollo, utiliza `init.lua` para los ajustes de esta guía.
+
 ## Localizar los archivos y comprobar la configuración
 
 ```bash
