@@ -35,6 +35,8 @@ Ejecuta `poimen agent whoami` dentro de su panel. Comprueba que comparte espacio
 
 ## Preparar un informe
 
+Para aislar un fallo de permisos, comprobar la recuperación tras una caída y medir la latencia en las ramas de prueba, sigue la guía [Validar M0](https://github.com/poimEngine/poimen/wiki/Validar-M0).
+
 Incluye el sistema operativo, la revisión de Git, el tamaño de terminal, el modo ASCII si lo usaste y los pasos mínimos para reproducir el problema. Oculta secretos, rutas personales y contenido de sesiones. Evita adjuntar el buzón, configuraciones completas o credenciales.
 
 [Crear una issue](https://github.com/poimEngine/poimen/issues/new) · [Volver al inicio](https://github.com/poimEngine/poimen/wiki/Home)

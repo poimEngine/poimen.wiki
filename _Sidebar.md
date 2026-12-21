@@ -8,3 +8,4 @@
 6. [TOML y Lua](https://github.com/poimEngine/poimen/wiki/Configuracion)
 7. [Equipos y recursos](https://github.com/poimEngine/poimen/wiki/Equipos-y-recursos)
 8. [Diagnóstico](https://github.com/poimEngine/poimen/wiki/Diagnostico)
+9. [Validar M0](https://github.com/poimEngine/poimen/wiki/Validar-M0)

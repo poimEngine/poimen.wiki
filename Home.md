@@ -14,6 +14,7 @@ Poimen te permite abrir varias terminales, dejar procesos en marcha y volver a e
 | Cambiar el tema, los límites y los atajos | [Configuración con TOML y Lua](https://github.com/poimEngine/poimen/wiki/Configuracion) |
 | Consultar memoria y acceder a otra máquina | [Equipos y recursos](https://github.com/poimEngine/poimen/wiki/Equipos-y-recursos) |
 | Recuperar una sesión o investigar un fallo | [Diagnóstico](https://github.com/poimEngine/poimen/wiki/Diagnostico) |
+| Probar los PR en revisión y leer las mediciones | [Validar M0](https://github.com/poimEngine/poimen/wiki/Validar-M0) |
 
 ## Qué mantiene viva la sesión
 
