@@ -44,7 +44,7 @@ El simulador y la CLI `claude` admiten la entrega de instrucciones por archivo. 
 
 ## Coordinar a otros agentes
 
-Desde el panel de un agente, `poimen agent coord identity` indica si puede solicitar hijos. Consulta [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) para asignar una tarea y recibir una respuesta por clave.
+Desde el panel de un agente, `poimen agent coord identity` indica si puede solicitar hijos. Consulta [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) para asignar una tarea y recibir una respuesta por clave. Con `poimen agent coord expect` puedes pedir una [entrega verificada](https://github.com/poimEngine/poimen/wiki/Coordinacion#verificar-un-resultado).
 
 ## Seguir el trabajo
 

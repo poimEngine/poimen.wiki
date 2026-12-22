@@ -105,6 +105,7 @@ poimen control watch w1 "$cursor"
 | [Localizar una guía](https://github.com/poimEngine/poimen/wiki/Skills) | `poimen skill explain poimen-comms` |
 | [Consultar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) | `poimen pattern show feature-flow` |
 | [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) | `poimen agent coord capacity` |
+| [Verificar un resultado](https://github.com/poimEngine/poimen/wiki/Coordinacion#verificar-un-resultado) | `poimen agent coord expect --target revision --key informe-42 --input-revision r42 --format json` |
 | [Consultar las herramientas MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) | `poimen mcp --schema` |
 | [Consultar el buzón del panel](https://github.com/poimEngine/poimen/wiki/Mensajes) | `poimen agent inbox --current --unread` |
 | [Ver máquinas](https://github.com/poimEngine/poimen/wiki/Equipos-remotos) | `poimen machine list` |

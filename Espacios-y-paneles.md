@@ -16,6 +16,12 @@ Documentación
 
 Los nombres del esquema ilustran una forma de organizar el trabajo.
 
+## Desde dónde ejecutar los comandos
+
+En una terminal externa puedes listar y administrar todos tus espacios. Desde un panel que reconoce el daemon, `poimen list`, `poimen workspace list` y `poimen agent list` muestran su espacio. Si inicias una sesión desde una shell ordinaria de ese panel, heredará el mismo espacio por defecto.
+
+Para crear otro espacio o gestionar sesiones de otro proyecto, abre una terminal externa. Desde un agente registrado, usa [la delegación por rol](https://github.com/poimEngine/poimen/wiki/Coordinacion#crear-un-hijo). Estos límites se aplican a las operaciones del daemon. Los programas conservan los permisos de la cuenta del sistema.
+
 ## Montar esta distribución
 
 1. Abre `poimen tui` en la carpeta del proyecto.

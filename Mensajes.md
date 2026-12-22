@@ -4,6 +4,8 @@ Los participantes de un mismo espacio pueden enviarse encargos, confirmar que lo
 
 En esta página registrarás y cerrarás cada espera a mano. Para resolverla cuando llegue una respuesta concreta, incluso si ya llegó antes de iniciar la espera, consulta [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion).
 
+Antes de registrar una espera, comprueba que la otra persona o agente pueda responder. Poimen rechaza dependencias circulares entre paneles del mismo espacio. Si también necesitas confirmar el productor, la revisión declarada, el formato y la huella, consulta [Verificar un resultado](https://github.com/poimEngine/poimen/wiki/Coordinacion#verificar-un-resultado).
+
 ## Preparar dos participantes
 
 Si ya tienes agentes en el espacio, sustituye los nombres del ejemplo por los suyos. También puedes usar dos shells normales para conversar sin llamar a un modelo. Con el daemon activo, busca el ID del espacio con `poimen workspace list`. Aquí usaremos `w1`.
