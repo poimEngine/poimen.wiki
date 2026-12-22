@@ -32,6 +32,31 @@ Las reservas se usan para decidir si cabe otra sesión. Los programas que ya est
 
 Si aparece `queued: resource_capacity`, el daemon ya ha esperado brevemente y la solicitud ha terminado. Guarda tu trabajo, libera memoria y vuelve a pedir la sesión. Si el mensaje indica que falta una medición, comprueba el acceso a `/proc` y los límites del servicio. Una medición ausente también pausa las aperturas.
 
+## Qué ocurre con el historial al faltar memoria
+
+En una instalación con Lowmem, Poimen revisa el consumo cada dos segundos. Para reducirlo elige una terminal sin clientes conectados, con al menos 30 segundos sin actividad y 256 KiB de líneas antiguas. La pantalla visible y la salida reciente siguen disponibles.
+
+- A partir del 75 % del presupuesto puede conservar solo las últimas líneas que caben en 64 KiB. **Las líneas que se recortan se pierden**.
+- A partir del 85 % prefiere guardar en disco el historial de los roles Worker e Idle. Al volver al panel, la terminal recupera las líneas guardadas.
+- Poimen comprueba el consumo de nuevo después de cada operación. La recuperación automática de memoria nunca cierra tus sesiones.
+
+Para comprobar una sesión, sustituye `s1` por su identificador.
+
+```bash
+poimen inspect s1
+```
+
+| Campo | Qué te indica |
+| --- | --- |
+| `history_lines` | Líneas antiguas que permanecen en la memoria de la terminal. |
+| `history_saved_lines` | Líneas guardadas en disco que esperan la confirmación de recuperación. |
+| `history_disk_bytes` | Tamaño del contenido guardado en disco. |
+| `history_trimmed_lines` | Líneas descartadas por la compactación. |
+| `history_rss_reclaimed_bytes` | Descenso de memoria residente observado en la última operación. Cero indica que no bajó. `unknown` indica que falta una medición. |
+| `history_error` | Motivo por el que surgió un problema al guardar o recuperar el historial. |
+
+Si hay un error, [conserva la sesión y revisa la copia](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes). Después de reiniciar el daemon, las terminales que siguen vivas pueden recuperar el historial guardado. Poimen evita recortar esas terminales si desconoce su rol original.
+
 ## Consultar la política de memoria
 
 Desde otra terminal conectada al mismo daemon puedes consultar qué política usa y cómo evaluaría una tarea.

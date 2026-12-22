@@ -9,6 +9,7 @@ Para encontrar la configuración de tu cuenta ejecuta `poimen config path`. Las 
 | Instrucciones reutilizables | `~/.config/poimen/skills/<nombre>/SKILL.md` |
 | Ajustes e instrucciones del proyecto | `.poimen/config.toml` y `.poimen/skills/` dentro del proyecto |
 | Buzón, agentes, esperas y registro de eventos | `~/.local/state/poimen/state.db` |
+| Copias temporales del historial de Lowmem | `~/.local/state/poimen/history/s1.spill` para la sesión `s1` |
 | Contadores de identificadores | `~/.local/state/poimen/topology.json` |
 | Conexiones y procesos en curso | `$XDG_RUNTIME_DIR/poimen/` y su subdirectorio `sessions/` |
 
@@ -21,6 +22,10 @@ Si defines rutas absolutas en `XDG_CONFIG_HOME` o `XDG_STATE_HOME`, sustituyen a
 ## Si Poimen rechaza una ruta
 
 El directorio de ejecución y las carpetas de las sesiones deben pertenecer a tu usuario y tener permisos `0700`. Los sockets y las credenciales usan `0600`. Comprueba con `ls -ld` la ruta que aparece en el error. Si encuentras un enlace simbólico, usa una carpeta real de tu cuenta. Conserva los archivos de las sesiones activas mientras revisas las rutas.
+
+## Historial de terminal
+
+Los archivos `.spill` pueden incluir texto privado que apareció en una terminal. La carpeta `history` tiene permisos `0700` y cada archivo `0600`. Conserva los archivos en su ubicación mientras la sesión siga abierta. Al recuperar las líneas se retira la copia correspondiente. Estos archivos dependen del proceso de la terminal y tienen una función distinta de las copias de seguridad.
 
 ## Conservar los datos
 

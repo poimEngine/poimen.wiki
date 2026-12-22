@@ -28,6 +28,13 @@ Ejecuta `poimen agent whoami` dentro del panel destinatario. Comprueba con `poim
 
 Comprueba la red privada y SSH. Si la huella del servidor ha cambiado, verifica su identidad antes de entrar. Al reconectar, consulta las sesiones en el equipo remoto antes de repetir una orden. El trabajo puede haber continuado mientras estabas desconectado.
 
+## ¿Qué hago si aparece `history_error`?
+
+1. Mantén abierta la sesión y guarda el trabajo del programa. Anota el error de `poimen inspect s1` usando el ID de tu sesión.
+2. Comprueba el espacio disponible y los permisos del [directorio de historial](https://github.com/poimEngine/poimen/wiki/Archivos). Si falló el guardado, Poimen conserva las líneas originales en memoria. Una operación pendiente puede aplazar nuevas aperturas.
+3. Si falló la lectura, conserva el archivo original. Poimen comprueba el contenido y la identidad del archivo. Sustituirlo por otro del mismo nombre impide la verificación.
+4. Una vez resuelto el problema, vuelve al panel o ejecuta `poimen attach s1`. Si la copia está dañada, puedes seguir trabajando con la pantalla actual. Evita borrar la copia o enviar su contenido en un informe público.
+
 ## ¿Cómo comunico un problema?
 
 Anota la versión con `poimen version`, el sistema operativo, lo que intentabas hacer, los pasos para reproducirlo y lo que apareció en pantalla. Elimina las rutas privadas, los mensajes, las credenciales y los datos del proyecto antes de [enviar un informe](https://github.com/poimEngine/poimen/issues/new).

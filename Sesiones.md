@@ -27,6 +27,10 @@ poimen list
 
 La respuesta de `start` muestra el ID de sesión y su panel. Usa ese ID para conectarte. Si ya abriste la TUI en esta máquina, puedes aprovechar el daemon existente.
 
+## Volver a una terminal con historial guardado
+
+Selecciona el panel en la TUI o ejecuta `poimen attach s1`. La terminal recupera las líneas que Lowmem haya guardado en disco. Puedes consultar el resultado con `poimen inspect s1` desde otra terminal. El campo `history_saved_lines` vuelve a cero cuando la copia se ha instalado y retirado. Si aparece `history_error`, deja abierta la sesión y consulta [cómo revisar el historial](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes).
+
 ## Si se interrumpe la conexión
 
 Vuelve a abrir la TUI. Cuando el holder y el programa permanecen vivos, el daemon puede recuperar la sesión. Si el equipo se reinició o el programa terminó, el historial del buzón puede seguir disponible aunque el proceso ya haya desaparecido.
