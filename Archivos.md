@@ -1,0 +1,30 @@
+# Archivos y directorios
+
+Para encontrar la configuración de tu cuenta ejecuta `poimen config path`. Las ubicaciones de la tabla corresponden a una instalación de Linux con las rutas habituales.
+
+| Qué buscas | Dónde está |
+| --- | --- |
+| Ajustes y definiciones de usuario | `~/.config/poimen/config.toml` |
+| Ajustes dinámicos de usuario | `~/.config/poimen/init.lua` |
+| Instrucciones reutilizables | `~/.config/poimen/skills/<nombre>/SKILL.md` |
+| Ajustes e instrucciones del proyecto | `.poimen/config.toml` y `.poimen/skills/` dentro del proyecto |
+| Buzón, agentes, esperas y registro de eventos | `~/.local/state/poimen/state.db` |
+| Contadores de identificadores | `~/.local/state/poimen/topology.json` |
+| Conexiones y procesos en curso | `$XDG_RUNTIME_DIR/poimen/` y su subdirectorio `sessions/` |
+
+Si defines rutas absolutas en `XDG_CONFIG_HOME` o `XDG_STATE_HOME`, sustituyen a `~/.config` y `~/.local/state` respectivamente. El subdirectorio `poimen` se mantiene.
+
+## Varias instancias del mismo usuario
+
+`POIMEN_RUNTIME_DIR` o `--runtime-dir` permiten usar otra instancia. Cada ruta de ejecución personalizada tiene estado propio bajo `poimen/instances/` en el directorio de estado. Para volver a las mismas sesiones utiliza la misma cuenta y la misma ruta.
+
+## Conservar los datos
+
+- Mantén privados los directorios. Los archivos `daemon.auth` y `holder.auth` contienen credenciales locales. Evita compartirlos junto con los registros de diagnóstico.
+- Para mover los ajustes a otra máquina, revisa y copia solo los archivos de configuración y las skills que necesites. Ajusta las rutas y los proveedores en el destino.
+- Para guardar el estado, usa una copia consistente de SQLite y conserva los contadores correspondientes. Copiar solo `state.db` mientras está abierta puede dejar fuera escrituras recientes.
+- Si falla el arranque, conserva la base, los archivos `-wal` y `-shm` y los bloqueos. Identifica primero qué instancia está activa.
+
+El buzón puede sobrevivir a un reinicio de la máquina. Una sesión interactiva depende del proceso y de su terminal en ejecución.
+
+[Cambiar los ajustes](https://github.com/poimEngine/poimen/wiki/Configuracion) · [Volver a una sesión](https://github.com/poimEngine/poimen/wiki/Sesiones) · [Preguntas frecuentes](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)

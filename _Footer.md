@@ -1,1 +1,1 @@
-[Inicio](https://github.com/poimEngine/poimen/wiki/Home) · [Código](https://github.com/poimEngine/poimen) · [Manual](https://github.com/poimEngine/poimen/blob/main/docs/manual/README.md) · [Issues](https://github.com/poimEngine/poimen/issues)
+[Inicio](https://github.com/poimEngine/poimen/wiki/Home) · [Atajos](https://github.com/poimEngine/poimen/wiki/Atajos) · [CLI](https://github.com/poimEngine/poimen/wiki/Comandos) · [Ayuda](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)

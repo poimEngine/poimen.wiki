@@ -1,0 +1,32 @@
+# Desconectar y volver
+
+Una sesión es un programa conectado a su terminal. El daemon local conoce las sesiones del usuario y cada una tiene un proceso propio, llamado *holder*, que conserva la terminal y su pantalla.
+
+| Lo que necesitas | Acción |
+| --- | --- |
+| Salir de la interfaz y dejar los procesos vivos | `Ctrl-b d` |
+| Volver a los paneles | `poimen tui` |
+| Enumerar las sesiones | `poimen list` |
+| Ver el estado, el panel y el PID | `poimen inspect s1` |
+| Entrar directamente en una sesión | `poimen attach s1` |
+| Salir de `attach` y mantener el programa | `Ctrl-]` |
+| Terminar una sesión y sus procesos asociados | `poimen stop s1` |
+
+Sustituye `s1` por el ID de tu sesión. Guarda los cambios antes de detenerla.
+
+## Trabajar solo con la CLI
+
+Si aún no hay un daemon, ejecuta `poimen daemon` en una terminal y déjala abierta. En otra terminal del mismo usuario inicia una shell en el directorio actual.
+
+```bash
+poimen start --cwd "$PWD" -- /bin/sh
+poimen list
+```
+
+La respuesta de `start` muestra el ID de sesión y su panel. Usa ese ID para conectarte. Si ya abriste la TUI en esta máquina, puedes aprovechar el daemon existente.
+
+## Si se interrumpe la conexión
+
+Vuelve a abrir la TUI. Cuando el holder y el programa permanecen vivos, el daemon puede recuperar la sesión. Si el equipo se reinició o el programa terminó, el historial del buzón puede seguir disponible aunque el proceso ya haya desaparecido.
+
+[Automatizar una sesión](https://github.com/poimEngine/poimen/wiki/Comandos) · [No encuentro mi panel](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)

@@ -1,34 +1,31 @@
-# Poimen · Guía de la terminal
+# Poimen
 
-Poimen te permite abrir varias terminales, dejar procesos en marcha y volver a ellos desde la interfaz de texto (TUI) o la línea de comandos (CLI). También puedes iniciar agentes con un rol, consultar su buzón y esperar un resultado sin mantener la interfaz abierta.
+Poimen es una terminal para trabajar con shells y agentes de código. Puedes tener el editor, los comandos de tu proyecto y un agente en paneles separados. Al cerrar la interfaz con `Ctrl-b d`, los procesos se quedan trabajando en tu equipo.
 
-**Primera prueba.** Si ya compilaste Poimen, ejecuta `poimen tui`. Escribe `echo $$` para ver el PID de la shell. Pulsa `Ctrl-b` y después `d`. Vuelve a abrir `poimen tui` y repite `echo $$` en el mismo panel. Mientras la shell y el proceso que conserva la terminal sigan vivos, verás el mismo PID.
+**[Instalar Poimen](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen) · [Abrir mi primera sesión](https://github.com/poimEngine/poimen/wiki/Primera-sesion) · [Consultar atajos](https://github.com/poimEngine/poimen/wiki/Atajos)**
 
-| Quiero… | Guía |
-| --- | --- |
-| Compilar Poimen y dejar una shell abierta | [Primeros pasos](https://github.com/poimEngine/poimen/wiki/Primeros-pasos) |
-| Dividir la pantalla, alternar pestañas y desconectarme | [Teclado y paneles](https://github.com/poimEngine/poimen/wiki/Teclado-y-paneles) |
-| Controlar sesiones y esperar salida desde un script | [CLI y sesiones](https://github.com/poimEngine/poimen/wiki/CLI-y-sesiones) |
-| Crear un rol, preparar una skill o lanzar un equipo | [Roles, skills y patrones](https://github.com/poimEngine/poimen/wiki/Roles-skills-y-patrones) |
-| Probar el buzón con dos shells, sin llamar a un modelo | [Agentes y mensajes](https://github.com/poimEngine/poimen/wiki/Agentes-y-mensajes) |
-| Cambiar el tema, los límites y los atajos | [Configuración con TOML y Lua](https://github.com/poimEngine/poimen/wiki/Configuracion) |
-| Consultar memoria y acceder a otra máquina | [Equipos y recursos](https://github.com/poimEngine/poimen/wiki/Equipos-y-recursos) |
-| Recuperar una sesión o investigar un fallo | [Diagnóstico](https://github.com/poimEngine/poimen/wiki/Diagnostico) |
-| Probar los PR en revisión y leer las mediciones | [Validar M0](https://github.com/poimEngine/poimen/wiki/Validar-M0) |
+## ¿Cómo quieres trabajar?
 
-## Qué mantiene viva la sesión
+### Desde la terminal
 
-```mermaid
-flowchart LR
-  T["TUI"] --> D["Daemon local"]
-  C["CLI"] --> D
-  D --> H["Holder de sesión"]
-  H --> P["Shell o agente en PTY"]
-  D --> B["SQLite · mensajes y esperas"]
-```
+Abre `poimen tui` en tu proyecto. Organiza los paneles con el teclado o el ratón, observa qué proceso consume memoria y revisa los archivos que han cambiado.
 
-El daemon coordina las sesiones. Cada sesión tiene un proceso propio, el *holder*, que mantiene el pseudoterminal (PTY) y el estado de pantalla. Desconectar un cliente conserva el trabajo. Terminar la shell, perder el holder o reiniciar el equipo tiene efectos diferentes.
+[Organizar paneles](https://github.com/poimEngine/poimen/wiki/Espacios-y-paneles) · [Retomar una sesión](https://github.com/poimEngine/poimen/wiki/Sesiones) · [Ver procesos](https://github.com/poimEngine/poimen/wiki/Tareas) · [Revisar cambios](https://github.com/poimEngine/poimen/wiki/Git)
 
-**Alcance de esta guía.** Revisada el 21 de diciembre de 2026 sobre [`953d5d6`](https://github.com/poimEngine/poimen/tree/953d5d69a37ba40f1e9c9f3bf38b865739774f6e) en Linux x86-64. La versión comprobada usa TOML y configuración Lua de usuario. Para conexiones remotas abre SSH sobre una red privada existente. La [carga de plugins](https://github.com/poimEngine/poimen/milestone/16), la creación de túneles y el reparto automático entre equipos quedan fuera de esta versión.
+### Con agentes de código
 
-[Ver el código](https://github.com/poimEngine/poimen) · [Manual del repositorio](https://github.com/poimEngine/poimen/blob/main/docs/manual/README.md) · [Informar de un problema](https://github.com/poimEngine/poimen/issues/new)
+Elige un proveedor instalado, asigna un rol y dale instrucciones. Si hay varias personas o agentes trabajando en el mismo espacio, pueden dejarse mensajes y confirmar entregas.
+
+[Iniciar un agente](https://github.com/poimEngine/poimen/wiki/Agentes) · [Elegir un rol](https://github.com/poimEngine/poimen/wiki/Roles) · [Añadir instrucciones](https://github.com/poimEngine/poimen/wiki/Skills) · [Formar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) · [Coordinar una entrega](https://github.com/poimEngine/poimen/wiki/Mensajes)
+
+### Desde un script
+
+Consulta las sesiones con `poimen list`. Con los comandos de panel puedes ejecutar una orden en una shell, esperar una señal y leer el resultado en JSON.
+
+[Ver los comandos y ejemplos](https://github.com/poimEngine/poimen/wiki/Comandos) · [Localizar los datos](https://github.com/poimEngine/poimen/wiki/Archivos)
+
+## Personalizar Poimen
+
+- [Cambiar el tema, los atajos y el historial de pantalla](https://github.com/poimEngine/poimen/wiki/Configuracion)
+- [Abrir la terminal de otra máquina mediante SSH](https://github.com/poimEngine/poimen/wiki/Equipos-remotos)
+- [Resolver problemas de conexión, teclado y configuración](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)

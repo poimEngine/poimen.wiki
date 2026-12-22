@@ -1,11 +1,33 @@
-**[Poimen · Índice](https://github.com/poimEngine/poimen/wiki/Home)**
+**[Inicio de Poimen](https://github.com/poimEngine/poimen/wiki/Home)**
 
-1. [Primeros pasos](https://github.com/poimEngine/poimen/wiki/Primeros-pasos)
-2. [Teclado y paneles](https://github.com/poimEngine/poimen/wiki/Teclado-y-paneles)
-3. [CLI y sesiones](https://github.com/poimEngine/poimen/wiki/CLI-y-sesiones)
-4. [Roles, skills y patrones](https://github.com/poimEngine/poimen/wiki/Roles-skills-y-patrones)
-5. [Agentes y mensajes](https://github.com/poimEngine/poimen/wiki/Agentes-y-mensajes)
-6. [TOML y Lua](https://github.com/poimEngine/poimen/wiki/Configuracion)
-7. [Equipos y recursos](https://github.com/poimEngine/poimen/wiki/Equipos-y-recursos)
-8. [Diagnóstico](https://github.com/poimEngine/poimen/wiki/Diagnostico)
-9. [Validar M0](https://github.com/poimEngine/poimen/wiki/Validar-M0)
+### Para empezar
+
+- [Instalar en Linux](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen)
+- [Tu primera sesión](https://github.com/poimEngine/poimen/wiki/Primera-sesion)
+
+### Terminal
+
+- [Espacios, pestañas y paneles](https://github.com/poimEngine/poimen/wiki/Espacios-y-paneles)
+- [Desconectar y volver](https://github.com/poimEngine/poimen/wiki/Sesiones)
+- [Procesos y memoria](https://github.com/poimEngine/poimen/wiki/Tareas)
+- [Revisar cambios en Git](https://github.com/poimEngine/poimen/wiki/Git)
+
+### Agentes
+
+- [Iniciar un agente](https://github.com/poimEngine/poimen/wiki/Agentes)
+- [Roles y permisos](https://github.com/poimEngine/poimen/wiki/Roles)
+- [Crear y asignar skills](https://github.com/poimEngine/poimen/wiki/Skills)
+- [Lanzar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones)
+- [Mensajes y esperas](https://github.com/poimEngine/poimen/wiki/Mensajes)
+
+### Ajustes
+
+- [TOML y Lua](https://github.com/poimEngine/poimen/wiki/Configuracion)
+- [Acceso por SSH](https://github.com/poimEngine/poimen/wiki/Equipos-remotos)
+
+### Referencia
+
+- [Atajos de teclado](https://github.com/poimEngine/poimen/wiki/Atajos)
+- [Comandos de la CLI](https://github.com/poimEngine/poimen/wiki/Comandos)
+- [Archivos y directorios](https://github.com/poimEngine/poimen/wiki/Archivos)
+- [Preguntas frecuentes](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)
