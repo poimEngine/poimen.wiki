@@ -9,7 +9,40 @@ poimen pattern list
 poimen pattern show feature-flow
 ```
 
-Los patrones integrados son `feature-flow`, `bugfix-fast` y `audit-hardening`. En la TUI abre `:patterns` para consultar los roles participantes.
+Los tres patrones clásicos son `feature-flow`, `bugfix-fast` y `audit-hardening`. En la TUI abre `:patterns` para consultar los roles participantes.
+
+## Preparar una plantilla reutilizable
+
+Abre `:catalog list` para ver los equipos clásicos y diez flujos con entradas y salidas definidas. Por ejemplo, `:catalog show pattern tests-first` muestra cómo el nodo `red` prepara las pruebas, `green` implementa el cambio y `verify` recibe los dos resultados.
+
+1. Escribe `:catalog copy pattern tests-first pruebas --project`. Lee el destino y el orden de prioridad. Desplázate con `j` y `k`. Pulsa `y` para guardar o `Esc` para cancelar.
+2. Prueba `:catalog assign pruebas red reviewer --project` para proponer otro rol. Confirma la asignación con `y`.
+3. Revisa el plan desde la CLI en el mismo directorio. Usa tu revisión en lugar de `abc123`.
+
+```sh
+poimen catalog show pattern pruebas
+poimen pattern plan @pruebas --revision abc123 -- "Revisar el módulo de pagos"
+poimen catalog export pattern pruebas pruebas.json
+```
+
+El proyecto guarda la plantilla en `.poimen/patterns/pruebas.toml`. Sin `--project` se guarda en `patterns` dentro de tu directorio personal de configuración de Poimen. Para compartirla lleva el JSON al otro equipo y abre `:catalog import pattern pruebas pruebas.json --project`. Allí se verifican los roles y puertos antes de confirmar. Si coinciden varios nombres, se elige primero la definición de proyecto, después la personal y por último la integrada.
+
+Puedes hacer las mismas ediciones desde la CLI. Cambia `:catalog` por `poimen catalog`. Cuando aparezca `waiting`, revisa `lines` y repite el comando añadiendo `--accept` y el valor de `receipt`. Si cambió la propuesta, solicita otra vista previa. Guardar o planificar deja intactos los intentos en curso. Para iniciar un flujo usa `pattern start` con el archivo o la referencia `@pruebas`.
+
+| Si necesitas | Plantilla |
+| --- | --- |
+| Repartir ramas y reunir resultados | `@coordinator-workers` |
+| Separar diseño, investigación e implementación | `@hierarchy` |
+| Consolidar información antes de decidir | `@blackboard` |
+| Evaluar dos propuestas | `@proposal-selection` |
+| Revisar un borrador y comprobar la corrección | `@iterative-review` |
+| Definir pruebas antes del cambio | `@tests-first` |
+| Diseñar pruebas e implementación por separado | `@independent-tests` |
+| Ver qué mutaciones escapan a las pruebas | `@mutation-testing` |
+| Reunir cobertura unitaria y de integración | `@module-coverage` |
+| Reproducir y medir un problema de memoria | `@memory-debugging` |
+
+Las plantillas asignan trabajo a los agentes. Para obtener resultados reales, indica en el objetivo las herramientas disponibles y las mediciones que esperas.
 
 ## Lanzar el trabajo
 

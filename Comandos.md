@@ -106,6 +106,9 @@ Si la base de datos está ocupada, el lector puede esperar hasta 2,5 segundos po
 | [Consultar un rol](https://github.com/poimEngine/poimen/wiki/Roles) | `poimen role show reviewer` |
 | [Localizar una guía](https://github.com/poimEngine/poimen/wiki/Skills) | `poimen skill explain poimen-comms` |
 | [Consultar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) | `poimen pattern show feature-flow` |
+| [Ver plantillas](https://github.com/poimEngine/poimen/wiki/Patrones) | `poimen catalog list` |
+| [Consultar el origen de una skill](https://github.com/poimEngine/poimen/wiki/Skills) | `poimen catalog show skill debug` |
+| [Proponer una copia de un rol](https://github.com/poimEngine/poimen/wiki/Roles) | `poimen catalog copy role tester qa` |
 | [Previsualizar un flujo](https://github.com/poimEngine/poimen/wiki/Patrones) | `poimen pattern plan revision.toml --revision abc123 -- "Revisar el cambio"` |
 | [Ejecutar un flujo local](https://github.com/poimEngine/poimen/wiki/Patrones) | `poimen pattern start revision.toml --workspace w1 --revision abc123 -- "Revisar el cambio"` |
 | Consultar su estado | `poimen pattern status w1 "$RUN"` |
@@ -124,5 +127,7 @@ Si la base de datos está ocupada, el lector puede esperar hasta 2,5 segundos po
 | [Validar los ajustes](https://github.com/poimEngine/poimen/wiki/Configuracion) | `poimen config check` |
 
 ## Usar la salida desde scripts
+
+Las ediciones con `catalog import`, `catalog copy` y `catalog assign` devuelven `status`. Si vale `waiting`, muestra `lines` al operador. Tras su aprobación repite la orden con `--accept` seguido de `receipt`. Comprueba que `status` sea `saved` antes de continuar. Si el estado cambió, vuelve a solicitar la vista previa.
 
 Las operaciones de `workspace`, `tab`, `pane` y `agent` devuelven JSON. Comprueba el código de salida antes de leer los campos. `0` indica éxito, `1` un fallo de ejecución y `2` un uso incorrecto. `list` e `inspect` muestran texto para lectura directa.

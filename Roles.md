@@ -23,7 +23,20 @@ poimen role show verificador
 poimen config check
 ```
 
-Para compartir la definición con otra máquina, ejecuta `poimen role export verificador --out verificador.role.toml`. Revisa el archivo antes de importarlo allí con `poimen role import verificador.role.toml`. Las skills personales también deben estar disponibles en el destino.
+## Compartir un rol
+
+```sh
+poimen catalog export role verificador verificador.role.toml
+poimen catalog import role verificador.role.toml
+```
+
+Ejecuta la primera orden en el origen y la segunda en el destino. El archivo debe ser nuevo. Revisa sus instrucciones antes de compartirlo e instala las skills que necesita. La importación devuelve `waiting`. Lee los permisos y orígenes en `lines`. Si estás de acuerdo, repite el comando añadiendo `--accept` y el valor de `receipt`. `saved` confirma el guardado.
+
+En la TUI abre `:catalog import role verificador.role.toml` y pulsa `y` para guardar o `Esc` para cancelar. Puedes crear una variante con `:catalog copy role tester qa`. La copia desactiva la delegación, limita el techo a `edit` y retira la prioridad `lead` si la tenía.
+
+Usa `:catalog show role qa` para comprobar el resultado. Los campos se resuelven desde el proyecto, Lua del usuario, TOML del usuario y los valores integrados, en ese orden. Si un rol del lote eleva permisos o hace referencia a una skill desconocida se rechaza el lote completo.
+
+El comando anterior `poimen role import ARCHIVO` sigue guardando directamente los nombres nuevos y pide revisión si alguno se repite. Añade `--preview` para revisar siempre.
 
 ## Pedir una función obligatoria
 

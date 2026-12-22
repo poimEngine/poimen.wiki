@@ -20,9 +20,20 @@ Consulta `delivery.skills` en la respuesta de `poimen spawn` o ejecuta `poimen a
 | --- | --- |
 | `global` | La guía está activa para todos los roles. |
 | `role` | El rol incluye la guía en su lista de skills. |
+| `agent` | La elegiste para este lanzamiento con `--skill`. |
 | `language` | Poimen encontró un archivo del lenguaje, como `Cargo.toml` para Rust. |
 
 Una guía puede tener varios motivos y aparece una sola vez. Las guías desactivadas quedan fuera. `sha256` identifica el contenido exacto del archivo de la sesión. Si cambias una definición, abre un agente nuevo para recibir la actualización.
+
+## Ajustar una sola sesión
+
+Usa `poimen spawn coder --skill debug --no-skill write-tests "Investigar la regresión"` o `:spawn coder --skill debug --no-skill write-tests Investigar la regresión`. Sitúa las opciones antes de la tarea. Las demás guías se heredan del entorno y del rol. Una skill desactivada por configuración sigue bloqueada. Para inspeccionar la entrega desde la terminal del agente, consulta `$POIMEN_SKILLS_DIR/delivery.json`.
+
+## Copiar o importar una guía
+
+En la TUI usa `:catalog copy skill debug diagnostico`. Si el destino es correcto pulsa `y`. Para asignarla, escribe `:role add-skill tester diagnostico`. Exporta una copia privada con `poimen catalog export skill diagnostico SKILL.md`.
+
+En otra máquina usa `:catalog import skill diagnostico SKILL.md --project`. El nombre debe coincidir con `name` en el archivo. Lee el orden de precedencia, confirma con `y` o descarta con `Esc`. Comprueba qué definición ganó con `poimen catalog show skill diagnostico`. Para volver a la versión personal o integrada puedes retirar una sustitución local con `poimen skill reset diagnostico --project`.
 
 ## Escribir una guía de revisión
 
