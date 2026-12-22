@@ -18,6 +18,10 @@ Si defines rutas absolutas en `XDG_CONFIG_HOME` o `XDG_STATE_HOME`, sustituyen a
 
 `POIMEN_RUNTIME_DIR` o `--runtime-dir` permiten usar otra instancia. Cada ruta de ejecución personalizada tiene estado propio bajo `poimen/instances/` en el directorio de estado. Para volver a las mismas sesiones utiliza la misma cuenta y la misma ruta.
 
+## Si Poimen rechaza una ruta
+
+El directorio de ejecución y las carpetas de las sesiones deben pertenecer a tu usuario y tener permisos `0700`. Los sockets y las credenciales usan `0600`. Comprueba con `ls -ld` la ruta que aparece en el error. Si encuentras un enlace simbólico, usa una carpeta real de tu cuenta. Conserva los archivos de las sesiones activas mientras revisas las rutas.
+
 ## Conservar los datos
 
 - Mantén privados los directorios. Los archivos `daemon.auth` y `holder.auth` contienen credenciales locales. Evita compartirlos junto con los registros de diagnóstico.

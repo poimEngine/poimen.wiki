@@ -48,6 +48,6 @@ Lua se ejecuta en un entorno limitado de configuración. Puedes calcular valores
 
 ## Qué archivo tiene prioridad
 
-Poimen carga los valores integrados, el `config.toml` de usuario, el `init.lua` de usuario y por último las opciones admitidas de `.poimen/config.toml` del proyecto. Si Lua establece el mismo atajo que TOML, se aplica Lua. El proyecto puede restringir permisos. Los proveedores, las máquinas y la ejecución de Lua se configuran a nivel de usuario.
+Poimen carga los valores integrados, el `config.toml` de usuario, el `init.lua` de usuario y por último las opciones admitidas de `.poimen/config.toml` del proyecto. Si Lua establece el mismo atajo que TOML, se aplica Lua. El proyecto puede restringir permisos. Si necesitas habilitar el lanzamiento de otros roles, conceder prioridad `lead` o ampliar los permisos de un rol, edita tus ajustes personales. Los proveedores, las máquinas y la ejecución de Lua se configuran a nivel de usuario.
 
 [Consultar todas las claves y sus rangos](https://github.com/poimEngine/poimen/blob/main/docs/configuration/schema.md) · [Archivos y directorios](https://github.com/poimEngine/poimen/wiki/Archivos) · [Atajos de teclado](https://github.com/poimEngine/poimen/wiki/Atajos)

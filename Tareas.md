@@ -10,6 +10,28 @@ Localiza la sesión por su ID, el rol del agente o la pestaña. La lista muestra
 - Pulsa `r` para actualizar la lista.
 - Guarda el trabajo antes de usar `Stop` o `x`. Estas acciones terminan la sesión seleccionada.
 
+## Abrir una sesión con poca memoria
+
+Al pedir otra terminal desde la CLI o la TUI, el daemon comprueba el consumo de las sesiones, las reservas pendientes y la memoria disponible en el equipo. En Linux toma como presupuesto el 70 % del menor límite entre la RAM física y los grupos de memoria de Linux (cgroup v2).
+
+Para reservar más memoria a otras aplicaciones, puedes fijar un máximo al iniciar el daemon. Este ejemplo limita el presupuesto gestionado a 2 GiB.
+
+```bash
+POIMEN_MEMORY_BUDGET_MIB=2048 poimen daemon
+```
+
+El cálculo deja el 15 % del presupuesto para coordinación. Estos son los valores iniciales por tipo de trabajo.
+
+| Tipo | Estimación inicial | RAM que debe quedar libre |
+| --- | ---: | ---: |
+| Lead | 256 MiB | 128 MiB |
+| Active o Worker | 128 MiB | 256 MiB |
+| Idle | 64 MiB | 256 MiB |
+
+Las reservas se usan para decidir si cabe otra sesión. Los programas que ya están abiertos pueden seguir consumiendo memoria.
+
+Si aparece `queued: resource_capacity`, el daemon ya ha esperado brevemente y la solicitud ha terminado. Guarda tu trabajo, libera memoria y vuelve a pedir la sesión. Si el mensaje indica que falta una medición, comprueba el acceso a `/proc` y los límites del servicio. Una medición ausente también pausa las aperturas.
+
 ## Consultar la política de memoria
 
 Desde otra terminal conectada al mismo daemon puedes consultar qué política usa y cómo evaluaría una tarea.

@@ -14,6 +14,8 @@ Una sesión es un programa conectado a su terminal. El daemon local conoce las s
 
 Sustituye `s1` por el ID de tu sesión. Guarda los cambios antes de detenerla.
 
+`poimen list` devuelve el último estado confirmado y solicita una actualización en segundo plano. Si necesitas comprobar una terminal concreta, usa `poimen inspect s1`. Una espera al consultar esa terminal puede retrasar su respuesta. Las demás sesiones siguen disponibles.
+
 ## Trabajar solo con la CLI
 
 Si aún no hay un daemon, ejecuta `poimen daemon` en una terminal y déjala abierta. En otra terminal del mismo usuario inicia una shell en el directorio actual.

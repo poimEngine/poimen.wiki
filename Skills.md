@@ -10,12 +10,12 @@ poimen skill show poimen-comms
 poimen skill explain poimen-comms
 ```
 
-`poimen-comms` explica cómo consultar la identidad del agente, localizar compañeros y usar el buzón. Si dos archivos tienen el mismo nombre, gana el del proyecto, después el del usuario y finalmente el integrado. `winning_tier` indica cuál se eligió.
+`poimen-comms` explica cómo consultar la identidad del agente, localizar compañeros y usar el buzón. Para las guías de un rol, primero se consulta el proyecto, después la configuración personal y por último las guías integradas. Las guías globales quedan protegidas frente a sustituciones del proyecto. `winning_tier` indica cuál se eligió.
 
 ## Escribir una guía de revisión
 
 ```bash
-poimen skill create revision-local --description "Revisar cambios y anotar riesgos" --role reviewer
+poimen skill create revision-local --user --description "Revisar cambios y anotar riesgos" --role reviewer
 poimen skill explain revision-local
 ```
 
@@ -23,9 +23,13 @@ Abre el archivo indicado en `path` y completa las instrucciones. Puedes usar est
 
 > Lee los cambios del árbol de trabajo asignado. Señala primero los errores que impiden usar la aplicación. Para cada hallazgo indica el archivo, el comportamiento observado y cómo reproducirlo.
 
+Guarda el archivo en UTF-8. El límite de 64 KiB incluye la cabecera y el texto. Usa archivos y carpetas reales, sin enlaces simbólicos.
+
 ## Reutilizarla
 
-Asigna la guía a otro rol con `poimen skill attach revision-local --role tester`. Usa `poimen skill global revision-local` solo si quieres incluirla en todos los roles. Revisa la configuración con `poimen config check`.
+Asigna la guía a otro rol con `poimen skill attach revision-local --role tester`. Para incluir esta guía personal en todos tus roles, usa `poimen skill global revision-local`. Revisa la configuración con `poimen config check`.
+
+Si la guía pertenece a un repositorio, créala con `--project` y asígnala a un rol concreto. El proyecto puede desactivar más guías y debe respetar tus exclusiones. Reserva `_global` y `skills.global` para la configuración personal. Si necesitas compartir una guía de proyecto con todos tus roles, revisa su contenido y guárdala en tu catálogo personal antes de activarla.
 
 Al iniciar un nuevo agente por rol, Poimen reúne las guías en `POIMEN_SKILLS_DIR`. Dentro del panel puedes consultar su `INDEX.md`. Revisa siempre las instrucciones aportadas por un repositorio antes de permitir que un agente las siga.
 
