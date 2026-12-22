@@ -19,6 +19,7 @@
 - [Crear y asignar skills](https://github.com/poimEngine/poimen/wiki/Skills)
 - [Lanzar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones)
 - [Mensajes y esperas](https://github.com/poimEngine/poimen/wiki/Mensajes)
+- [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion)
 
 ### Ajustes
 

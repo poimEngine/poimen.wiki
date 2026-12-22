@@ -42,6 +42,10 @@ Elige una de las dos formas para evitar lanzar el encargo dos veces. El proveedo
 
 El simulador y la CLI `claude` admiten la entrega de instrucciones por archivo. Para usar Claude necesitas una versión con `--append-system-prompt-file`. El programa recibe una guía y, al asignarle una tarea, la indicación de leer `TASK.json`. Comprueba en el panel cómo responde. Los demás programas tienen acceso a los archivos y pueden recibir la tarea por pegado. Una shell de reserva o un comando explícito se abre sin pegado automático.
 
+## Coordinar a otros agentes
+
+Desde el panel de un agente, `poimen agent coord identity` indica si puede solicitar hijos. Consulta [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) para asignar una tarea y recibir una respuesta por clave.
+
 ## Seguir el trabajo
 
 Puedes [poner una etiqueta al panel](https://github.com/poimEngine/poimen/wiki/Espacios-y-paneles) para reconocer la tarea. Agents y el explorador mostrarán esa etiqueta. Para enviar mensajes usa siempre el nombre que figura en `poimen agent list`.

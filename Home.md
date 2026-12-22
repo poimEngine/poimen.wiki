@@ -16,7 +16,7 @@ Abre `poimen tui` en tu proyecto. Organiza los paneles con el teclado o el rató
 
 Elige un proveedor instalado, asigna un rol y dale instrucciones. Si hay varias personas o agentes trabajando en el mismo espacio, pueden dejarse mensajes y confirmar entregas.
 
-[Iniciar un agente](https://github.com/poimEngine/poimen/wiki/Agentes) · [Elegir un rol](https://github.com/poimEngine/poimen/wiki/Roles) · [Añadir instrucciones](https://github.com/poimEngine/poimen/wiki/Skills) · [Formar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) · [Coordinar una entrega](https://github.com/poimEngine/poimen/wiki/Mensajes)
+[Iniciar un agente](https://github.com/poimEngine/poimen/wiki/Agentes) · [Elegir un rol](https://github.com/poimEngine/poimen/wiki/Roles) · [Añadir instrucciones](https://github.com/poimEngine/poimen/wiki/Skills) · [Formar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) · [Coordinar una entrega](https://github.com/poimEngine/poimen/wiki/Mensajes) · [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion)
 
 ### Desde un script
 

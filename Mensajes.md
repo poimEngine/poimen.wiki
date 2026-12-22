@@ -2,6 +2,8 @@
 
 Los participantes de un mismo espacio pueden enviarse encargos, confirmar que los han procesado y comunicar el resultado. Una **espera** mantiene visible una dependencia mientras el emisor continúa trabajando.
 
+En esta página registrarás y cerrarás cada espera a mano. Para resolverla cuando llegue una respuesta concreta, incluso si ya llegó antes de iniciar la espera, consulta [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion).
+
 ## Preparar dos participantes
 
 Si ya tienes agentes en el espacio, sustituye los nombres del ejemplo por los suyos. También puedes usar dos shells normales para conversar sin llamar a un modelo. Con el daemon activo, busca el ID del espacio con `poimen workspace list`. Aquí usaremos `w1`.
