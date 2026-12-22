@@ -12,6 +12,18 @@ poimen skill explain poimen-comms
 
 `poimen-comms` explica cómo consultar la identidad del agente, localizar compañeros y usar el buzón. Para las guías de un rol, primero se consulta el proyecto, después la configuración personal y por último las guías integradas. Las guías globales quedan protegidas frente a sustituciones del proyecto. `winning_tier` indica cuál se eligió.
 
+## Entender por qué un agente recibió una skill
+
+Consulta `delivery.skills` en la respuesta de `poimen spawn` o ejecuta `poimen agent whoami` desde el programa que abrió el rol. El campo `source` indica el origen de la definición. `reasons` explica cómo se eligió.
+
+| Motivo | Cuándo se aplica |
+| --- | --- |
+| `global` | La guía está activa para todos los roles. |
+| `role` | El rol incluye la guía en su lista de skills. |
+| `language` | Poimen encontró un archivo del lenguaje, como `Cargo.toml` para Rust. |
+
+Una guía puede tener varios motivos y aparece una sola vez. Las guías desactivadas quedan fuera. `sha256` identifica el contenido exacto del archivo de la sesión. Si cambias una definición, abre un agente nuevo para recibir la actualización.
+
 ## Escribir una guía de revisión
 
 ```bash

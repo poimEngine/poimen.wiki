@@ -25,6 +25,22 @@ poimen config check
 
 Para compartir la definición con otra máquina, ejecuta `poimen role export verificador --out verificador.role.toml`. Revisa el archivo antes de importarlo allí con `poimen role import verificador.role.toml`. Las skills personales también deben estar disponibles en el destino.
 
+## Pedir una función obligatoria
+
+Si un rol necesita instrucciones por archivo, añade una sección como esta a `~/.config/poimen/config.toml`, debajo de `schema_version = 1`. Usa un nombre de rol libre.
+
+```toml
+[roles.inspector]
+vendor = "simulator"
+required_capabilities = ["instructions"]
+skills = ["code-review"]
+prompt = "Analiza los cambios y explica los riesgos."
+```
+
+Comprueba la configuración con `poimen config check`. Abre la paleta con `Ctrl-b :` y escribe `spawn inspector Revisar los cambios`. También puedes ejecutar `poimen spawn inspector "Revisar los cambios"` desde una shell.
+
+Si ves `missing_capability`, compara `required_capabilities` en `poimen role show inspector` con `capabilities` en `poimen vendor list`. Elige un proveedor compatible. Poimen se detiene antes de crear la pestaña del agente. Un proyecto puede añadir requisitos a un rol de usuario y debe conservar los que ya tenía.
+
 ## Qué protegen los controles
 
 `permission_ceiling` expresa el límite configurado para el rol. Sus valores son `deny`, `ask`, `edit` y `full`. Comprueba qué permisos aplica realmente el proveedor. Un rol con `worktree` puede usar una copia de trabajo separada del repositorio.
