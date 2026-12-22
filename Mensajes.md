@@ -24,6 +24,8 @@ poimen agent send --to revision --kind brief "Indica tu carpeta de trabajo"
 
 Guarda el ID de la espera. Si omites `--to`, el mensaje se difunde al espacio de trabajo.
 
+Cada mensaje admite **8.192 bytes de texto UTF-8**. Para compartir un informe extenso, guárdalo en una ruta que el otro agente pueda leer y envíale un resumen con la ruta. Comprueba el tamaño en bytes con `wc -c < informe.md`.
+
 ## Desde el panel de revision
 
 ```bash
@@ -37,6 +39,12 @@ Lee el encargo. Sustituye `m1` por su ID y comunica el resultado. Antes de compa
 poimen agent ack m1 --current
 poimen agent send --to guia --kind deliverable "Trabajo en $(pwd)"
 ```
+
+## Leer un buzón grande
+
+`poimen agent inbox --current --unread --limit 20` reúne hasta 20 mensajes pendientes en orden de llegada. Poimen obtiene las páginas necesarias automáticamente. El límite se aplica al total de mensajes que cumplen el filtro.
+
+Confirma cada mensaje procesado con `poimen agent ack m1 --current`, sustituyendo `m1` por su ID. Ejecuta de nuevo la consulta para ver el siguiente grupo. Los mensajes que lleguen durante una lectura aparecerán en la consulta siguiente.
 
 ## De vuelta en guia
 

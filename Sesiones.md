@@ -14,7 +14,7 @@ Una sesión es un programa conectado a su terminal. El daemon local conoce las s
 
 Sustituye `s1` por el ID de tu sesión. Guarda los cambios antes de detenerla.
 
-`poimen list` devuelve el último estado confirmado y solicita una actualización en segundo plano. Si necesitas comprobar una terminal concreta, usa `poimen inspect s1`. Una espera al consultar esa terminal puede retrasar su respuesta. Las demás sesiones siguen disponibles.
+`poimen list` reúne todas las páginas de sesiones, muestra el último estado confirmado y solicita una actualización en segundo plano. Si necesitas comprobar una terminal concreta, usa `poimen inspect s1`. Una espera al consultar esa terminal puede retrasar su respuesta. Las demás sesiones siguen disponibles.
 
 ## Trabajar solo con la CLI
 
@@ -47,6 +47,16 @@ Selecciona el panel en la TUI o ejecuta `poimen attach s1`. La terminal recupera
 
 ## Si se interrumpe la conexión
 
-Vuelve a abrir la TUI. Cuando el holder y el programa permanecen vivos, el daemon puede recuperar la sesión. Si el equipo se reinició o el programa terminó, el historial del buzón puede seguir disponible aunque el proceso ya haya desaparecido.
+Si un programa imprime más rápido de lo que puede leer tu terminal, Poimen puede cerrar esa conexión. **La sesión puede seguir trabajando**. Antes de repetir una orden, mira qué llegó a ejecutar el programa.
+
+- En la TUI, deja abierto el panel. Poimen intenta volver a conectarlo y recuperar la pantalla. Si cerraste la interfaz, vuelve con `poimen tui`.
+- En la CLI, ejecuta `poimen inspect s1`. Si ves `state: running`, usa `poimen attach s1`. Al reconectar por CLI se reproducen hasta 64 KiB de salida reciente. Para conservar un registro completo, guarda también la salida en un archivo.
+- Si quieres confirmar que has vuelto al mismo proceso, compara `child_pid` con el valor anterior. Tras un reinicio del equipo, el buzón puede conservar mensajes aunque el programa ya haya terminado.
+
+## Si la terminal deja de responder
+
+Si al pegar texto aparece `resource_capacity`, espera a que el programa vuelva a leer. Comprueba qué parte recibió antes de enviar el resto. Si revocas un permiso de escritura, Poimen descarta la entrada pendiente de ese escritor. El programa todavía puede procesar los datos que ya recibió el sistema operativo.
+
+Una pantalla con muchos colores puede pasar a texto plano. Si al leerla aparece `FrameTooLarge`, reduce el tamaño de la ventana o del panel y vuelve a entrar.
 
 [Automatizar una sesión](https://github.com/poimEngine/poimen/wiki/Comandos) · [No encuentro mi panel](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)
