@@ -12,7 +12,7 @@ Una sesión es un programa conectado a su terminal. El daemon local conoce las s
 | Salir de `attach` y mantener el programa | `Ctrl-]` |
 | Terminar una sesión y sus procesos asociados | `poimen stop s1` |
 
-Sustituye `s1` por el ID de tu sesión. Guarda los cambios antes de detenerla.
+Sustituye `s1` por el ID de tu sesión. Guarda los cambios antes de detenerla. Si sigue en `stopping` o ves `cleanup incomplete`, consulta [cómo resolver un cierre incompleto](https://github.com/poimEngine/poimen/wiki/Tareas#resolver-un-cierre-incompleto).
 
 `poimen list` reúne todas las páginas de sesiones, muestra el último estado confirmado y solicita una actualización en segundo plano. Si necesitas comprobar una terminal concreta, usa `poimen inspect s1`. Una espera al consultar esa terminal puede retrasar su respuesta. Las demás sesiones siguen disponibles.
 

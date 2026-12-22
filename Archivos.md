@@ -12,6 +12,9 @@ Para encontrar la configuración de tu cuenta ejecuta `poimen config path`. Las 
 | Copias temporales del historial de Lowmem | `~/.local/state/poimen/history/s1.spill` para la sesión `s1` |
 | Espacios, pestañas y contadores de identificadores | `~/.local/state/poimen/topology.json` |
 | Conexiones y procesos en curso | `$XDG_RUNTIME_DIR/poimen/` y su subdirectorio `sessions/` |
+| Último informe de cierre de `s1` | `$XDG_RUNTIME_DIR/poimen/sessions/s1/cleanup.json` |
+
+El informe es privado y temporal. Registra la salida del proceso principal, los procesos recogidos, los que seguían vivos y el cambio de memoria observado. Si falta una medición, `reclaimed_bytes` puede ser `null`. Una sesión creada antes de actualizar Poimen puede carecer de este informe. No borres el directorio de una sesión con un [cierre pendiente](https://github.com/poimEngine/poimen/wiki/Tareas#resolver-un-cierre-incompleto).
 
 Si defines rutas absolutas en `XDG_CONFIG_HOME` o `XDG_STATE_HOME`, sustituyen a `~/.config` y `~/.local/state` respectivamente. El subdirectorio `poimen` se mantiene.
 

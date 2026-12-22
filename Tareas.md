@@ -8,7 +8,7 @@ Localiza la sesión por su ID, el rol del agente o la pestaña. La lista muestra
 
 - Usa las flechas y Enter para enfocar una sesión.
 - Pulsa `r` para actualizar la lista.
-- Guarda el trabajo antes de usar `Stop` o `x`. Estas acciones terminan la sesión seleccionada.
+- Guarda el trabajo antes de usar `Stop` o `x`. Estas acciones solicitan el cierre de la sesión seleccionada.
 
 ## Consultar el consumo desde la CLI
 
@@ -21,7 +21,15 @@ Ejecuta `poimen inspect s1` con el ID de tu sesión. Al responder la terminal ve
 | `descendant_count` | Procesos vivos por debajo de la shell o programa principal. |
 | `cleanup_capability` | `cgroup_v2_delegated` indica que Poimen puede gestionar el grupo. Con `process_group_limited` un proceso que se independiza puede sobrevivir a la parada. |
 
-Si aparece `stop unconfirmed`, revisa el estado con `poimen inspect s1`. Espera la confirmación antes de dar por terminado el proceso.
+## Resolver un cierre incompleto
+
+Si aparece `cleanup incomplete`, el programa principal puede haber terminado mientras quedan procesos en la sesión. Poimen mantiene la reserva de memoria y muestra `stopping`. Si aparece `stop unconfirmed`, también puede haber fallado la comunicación o la escritura del informe.
+
+1. Sustituye `s1` por tu sesión y ejecuta `poimen inspect s1`. Si responde el proceso que gestiona la terminal, busca `cleanup_status: incomplete`. El campo `cleanup_survivors` indica cuántos procesos seguían vivos. Con cero aún puede faltar la confirmación de salida del proceso principal.
+2. Espera unos segundos y ejecuta `poimen stop s1` de nuevo. Desde la TUI abre **Tasks**, pulsa `r` para actualizar, selecciona la sesión y pulsa `x`. El reintento vuelve a comprobar los procesos que quedan.
+3. Consulta `poimen list` o `poimen inspect s1` para confirmar el estado. Si el cierre sigue pendiente, conserva el [directorio de la sesión](https://github.com/poimEngine/poimen/wiki/Archivos) y revisa sus permisos y el espacio disponible.
+
+Si solo quieres salir de la interfaz y volver más tarde, usa `Ctrl-b d` para [desconectarte](https://github.com/poimEngine/poimen/wiki/Sesiones).
 
 ## Abrir una sesión con poca memoria
 
