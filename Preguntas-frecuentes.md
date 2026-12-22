@@ -4,6 +4,10 @@
 
 Sí. Abre `poimen tui` y usa las shells, los paneles y la vista de Git. También puedes [enviar mensajes entre dos shells](https://github.com/poimEngine/poimen/wiki/Mensajes). Para iniciar un agente con un modelo necesitas configurar el programa de su proveedor.
 
+## ¿Por qué mi flujo sigue esperando si ya veo el resultado en la terminal?
+
+El agente debe entregar el resultado con `poimen pattern submit` y terminar su proceso. El revisor del [flujo de ejemplo](https://github.com/poimEngine/poimen/wiki/Patrones) espera tanto el código como las pruebas. Comprueba `poimen pattern status w1 "$RUN"` desde una terminal externa usando tu espacio y el `uid` del recibo.
+
 ## ¿Cómo salgo sin cerrar mi trabajo?
 
 En la interfaz pulsa `Ctrl-b d`. En una conexión con `poimen attach` pulsa `Ctrl-]`. Vuelve con `poimen tui` o con `poimen attach` seguido del ID de sesión. El comando `exit` puede terminar la shell.
