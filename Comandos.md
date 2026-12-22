@@ -13,6 +13,8 @@
 
 Sustituye los identificadores por los de tu instancia. Para abrir una shell nueva en la carpeta actual usa `poimen start --cwd "$PWD" -- /bin/sh`.
 
+Si vas a automatizar el inicio, usa `poimen start --request-id revision-42 -- /bin/sh`. Conserva la clave para [recuperar la sesión si se corta la conexión](https://github.com/poimEngine/poimen/wiki/Sesiones). Para consultar el consumo en bytes de una terminal activa, ejecuta `poimen inspect s1`.
+
 ## Ejecutar una orden y esperar una señal
 
 Elige un **panel con una shell libre**. `pane run` escribe en el programa que tenga el panel. Comprueba el destino antes de enviar texto a un editor o agente.

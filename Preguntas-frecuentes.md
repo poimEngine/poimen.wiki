@@ -12,6 +12,10 @@ En la interfaz pulsa `Ctrl-b d`. En una conexión con `poimen attach` pulsa `Ctr
 
 Comprueba que usas la misma cuenta y el mismo [directorio de ejecución](https://github.com/poimEngine/poimen/wiki/Archivos). Si falta el servicio, abre `poimen tui`. En otra terminal consulta `poimen list` y `poimen inspect s1` con tu ID real. Tras una caída del servicio, la recuperación depende de que sigan vivos el proceso de la sesión y su terminal.
 
+## ¿Qué hago si perdí la respuesta de `start`?
+
+Busca la sesión con `poimen list`. Si usaste `--request-id`, repite el comando original con la misma clave. Si se perdió el holder y aparece `failed`, comprueba los resultados que dejó el programa antes de ejecutarlo otra vez. Consulta [cómo recuperar una sesión](https://github.com/poimEngine/poimen/wiki/Sesiones).
+
 ## ¿Por qué no puedo escribir en un panel?
 
 Mira el indicador de modo. En `NAV` selecciona el panel y pulsa Enter. Si ves `[RO]`, el panel tiene bloqueada la entrada. Usa `Ctrl-b l` cuando quieras intervenir. Si aparece `PTY`, las teclas van al programa. Pulsa `Ctrl-\` para volver a la navegación.

@@ -27,6 +27,20 @@ poimen list
 
 La respuesta de `start` muestra el ID de sesión y su panel. Usa ese ID para conectarte. Si ya abriste la TUI en esta máquina, puedes aprovechar el daemon existente.
 
+## Abrir una sola terminal desde un script
+
+Elige una clave para el trabajo y úsala desde el primer intento. Este ejemplo abre una shell para revisar el cambio 42.
+
+```bash
+poimen start --request-id revision-42 -- /bin/sh
+```
+
+Si se pierde la respuesta, comprueba que el daemon esté activo y repite **el mismo comando con la misma clave**. Si la sesión sigue activa, recibirás su ID y su estado. Puedes seguir por CLI con `poimen attach s1` o entrar desde la TUI con `Ctrl-\`, `T` y Enter sobre la fila de esa sesión.
+
+- Si ves `starting` o `AmbiguousRecovery`, consulta `poimen list` y `poimen inspect s1` con el ID que corresponda. Poimen espera a identificar el proceso y mantiene su reserva de memoria. Comprueba el resultado del trabajo antes de probar otra clave.
+- Si ves `IdempotencyConflict`, revisa el programa, los argumentos, el directorio y el destino del primer intento. Usa otra clave solo cuando quieras abrir otra sesión.
+- Sin `--request-id`, cada llamada a `start` pide una terminal nueva. Si ya la abriste, vuelve a ella mediante su ID.
+
 ## Volver a una terminal con historial guardado
 
 Selecciona el panel en la TUI o ejecuta `poimen attach s1`. La terminal recupera las líneas que Lowmem haya guardado en disco. Puedes consultar el resultado con `poimen inspect s1` desde otra terminal. El campo `history_saved_lines` vuelve a cero cuando la copia se ha instalado y retirado. Si aparece `history_error`, deja abierta la sesión y consulta [cómo revisar el historial](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes).
