@@ -62,4 +62,8 @@ poimen agent waits --workspace w1
 
 `ack` marca un mensaje como procesado. `resolve-wait` registra la conclusión del trabajo. Busca el estado `resolved`. Un mensaje enviado al buzón requiere que el destinatario lo consulte. Si necesitas escribir directamente en el proceso interactivo, la orden correspondiente es `poimen agent prompt`.
 
+## Cuánto tiempo se guardan los mensajes
+
+El buzón conserva los **2.000 mensajes más recientes de cada espacio** entre todos los agentes. Al superar ese límite se descartan los más antiguos, incluso si siguen sin leer. Confirma los que ya hayas procesado y guarda las decisiones importantes en el proyecto antes de que salgan del buzón. Reiniciar el daemon conserva los mensajes retenidos.
+
 [Iniciar un agente](https://github.com/poimEngine/poimen/wiki/Agentes) · [Resolver problemas del buzón](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)

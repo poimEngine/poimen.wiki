@@ -51,7 +51,7 @@ workers = 2
 max_concurrent = 2
 ```
 
-Los dos números son obligatorios en modo explícito y aceptan valores de 1 a 65535. Para el modo predeterminado usa `mode = "strict"` y quita las dos líneas numéricas. Se ejecuta una orden con un trabajador. Con `mode = "adaptive"` también debes quitar ambas líneas. Las compilaciones actuales usan el respaldo estricto en ese modo.
+Los dos números son obligatorios en modo explícito y aceptan valores de 1 a 65535. Para el modo predeterminado usa `mode = "strict"` y quita las dos líneas numéricas. Se ejecuta una orden con un trabajador. Con `mode = "adaptive"` también debes quitar ambas líneas. La edición comunitaria usa el perfil estricto. LowMem [elige el paralelismo según la memoria](https://github.com/poimEngine/poimen/wiki/Tareas#ajustar-el-paralelismo-a-la-memoria-disponible) al iniciar cada orden.
 
 En Lua puedes usar `poimen.setup({validation = {mode = "strict"}})`. Si cambias de modo, revisa ambos archivos para evitar mezclar las opciones explícitas con las adaptativas. Estos ajustes son personales y se leen en cada ejecución. `poimen config explain validation` muestra los valores efectivos. El límite de sesiones interactivas se ajusta por separado con `session.max_concurrent`.
 

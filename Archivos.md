@@ -36,6 +36,6 @@ Los archivos `.spill` pueden incluir texto privado que apareció en una terminal
 
 Al actualizar desde una versión que solo guardaba contadores, se recuperan los espacios y pestañas que se pueden identificar por sus sesiones. Si un espacio vacío nunca se guardó, tendrás que volver a crearlo.
 
-El buzón puede sobrevivir a un reinicio de la máquina. Una sesión interactiva depende del proceso y de su terminal en ejecución.
+El [buzón](https://github.com/poimEngine/poimen/wiki/Mensajes) puede sobrevivir a un reinicio de la máquina. Poimen compacta el registro de recuperación de mensajes automáticamente. SQLite puede reutilizar espacio dentro del archivo aunque su tamaño en disco no disminuya. Conserva los archivos auxiliares de la base. Una sesión interactiva depende del proceso y de su terminal en ejecución.
 
 [Cambiar los ajustes](https://github.com/poimEngine/poimen/wiki/Configuracion) · [Volver a una sesión](https://github.com/poimEngine/poimen/wiki/Sesiones) · [Preguntas frecuentes](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)

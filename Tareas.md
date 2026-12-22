@@ -47,7 +47,9 @@ Con los roles incluidos, `poimen spawn brain` desde una terminal externa solicit
 
 El daemon comprueba los cambios en `config.toml` e `init.lua` antes de reutilizar las reservas por rol. Si falla la lectura, se aplica la reserva de trabajador. Revisa los archivos con `poimen config check`.
 
-Si aparece `queued: resource_capacity`, el daemon ya ha esperado brevemente y la solicitud ha terminado. Guarda tu trabajo, libera memoria y vuelve a pedir la sesión. Si el mensaje indica que falta una medición, comprueba el acceso a `/proc` y los límites del servicio. Una medición ausente también pausa las aperturas.
+Si aparece `queued: resource_capacity`, el daemon ya ha esperado brevemente y la solicitud ha terminado. Guarda tu trabajo, libera memoria y vuelve a pedir la sesión. Un presupuesto de cero o mal escrito impide abrir nuevas sesiones. Corrige el valor en el entorno del daemon.
+
+Si Poimen solo puede medir parte de la memoria, puedes abrir una primera terminal con la política comunitaria o LowMem cuando no haya sesiones ni reservas pendientes y los límites conocidos lo permitan. Para abrir otra, cierra la anterior o recupera las mediciones. En Linux comprueba el acceso a `/proc` y los límites del servicio. Poimen localiza el montaje de cgroup v2 y tiene en cuenta los límites de los grupos superiores visibles.
 
 ### Averiguar por qué una terminal espera
 
@@ -57,7 +59,7 @@ Si quieres ver las decisiones de memoria al abrir terminales, inicia el daemon c
 POIMEN_ADMISSION_LOG=1 poimen daemon
 ```
 
-Abre una sesión desde otro cliente. En la terminal del daemon busca un registro JSON con `event` igual a `admission`. Lee `reason` para conocer el motivo, `wait_ms` para ver la espera y `outcome` para saber si se reservó memoria. `sample_age_ms` indica la antigüedad de las mediciones y `reused` cuántas se reutilizaron. Para dejar de registrar estas decisiones, inicia el daemon sin esa variable la próxima vez.
+Abre una sesión desde otro cliente. En la terminal del daemon busca un registro JSON con `event` igual a `admission`. Lee `reason` para conocer el motivo, `wait_ms` para ver la espera y `outcome` para saber si se reservó memoria. `sample_age_ms` indica la antigüedad de las mediciones y `reused` cuántas se reutilizaron. El motivo `unmeasured first terminal` indica que la primera terminal arrancó con mediciones incompletas. Para dejar de registrar estas decisiones, inicia el daemon sin esa variable la próxima vez.
 
 ## Compartir recursos entre compilaciones
 
@@ -81,6 +83,25 @@ poimen validate --input Cargo.toml --exclusive --timeout-ms 60000 -- cargo fmt -
 - Si no indicas plazo, dispones de diez minutos. Pulsa `Ctrl+C` para cancelar. Con `process_group_limited` la limpieza de procesos que se independicen puede quedar incompleta.
 
 Poimen devuelve un informe JSON. `queue_ms` mide la espera, `workers` muestra el límite solicitado y `outcome` indica el resultado. Si lees `failed`, consulta `exit_code`. La orden se ejecuta sin interacción y su salida se descarta. Cuando necesites los mensajes de la herramienta, configúrala para escribir en un archivo privado.
+
+### Ajustar el paralelismo a la memoria disponible
+
+Desde un proyecto Rust puedes dejar que Poimen elija el paralelismo de una orden.
+
+```bash
+poimen validate --input Cargo.toml --adaptive -- cargo check
+```
+
+El campo `profile` del informe indica qué eligió Poimen. `reason` explica la decisión. Los límites de una orden ya iniciada se mantienen.
+
+| Si usas LowMem | Perfil | Trabajadores por orden | Órdenes simultáneas |
+| --- | --- | --- | --- |
+| Hay al menos 512 MiB de margen | `Balanced` | 2 | Hasta 4 |
+| Quedan menos de 512 MiB o faltan mediciones | `Strict` | 1 | 1 |
+
+Poimen usa el menor valor entre la RAM disponible, el margen de los cgroups y el presupuesto. Con 4 GiB disponibles y un presupuesto de 2 GiB quedan 2 GiB para decidir, salvo que un cgroup deje menos. Si quieres limitar una sola invocación, coloca la variable delante de la orden, por ejemplo `POIMEN_MEMORY_BUDGET_MIB=256 poimen validate --input Cargo.toml --adaptive -- cargo check`.
+
+El perfil adaptativo comunitario usa `Strict`. Para pedir valores concretos en cualquiera de las ediciones sustituye `--adaptive` por `--workers 2 --max-concurrent 2`. La herramienta que ejecutas decide cuánta RAM consume.
 
 Puedes [guardar los límites en tu configuración](https://github.com/poimEngine/poimen/wiki/Configuracion) para compartirlos entre proyectos.
 
