@@ -52,6 +52,48 @@ El campo `match` contiene el texto encontrado. `output_offset` indica la posici�
 
 Desde dentro de un panel puedes consultar su pantalla con `poimen pane read --current --mode visible`.
 
+## Seguir los cambios de una tarea
+
+Empieza por comprobar qué operaciones te ofrece el daemon y elige un espacio de trabajo existente.
+
+```bash
+poimen control capabilities
+poimen workspace list
+poimen control list w1
+```
+
+El campo `version` indica el protocolo negociado. Con v2, `capabilities` contiene los métodos disponibles para esa conexión. Un agente dentro de un panel puede consultar su espacio y detener sus propias esperas. El SDK de un operador externo también puede registrar o cancelar una ejecución. Con v1 siguen funcionando los comandos habituales de terminal, como `poimen pane resolve w1:p1`.
+
+La lista contiene las tareas, ejecuciones, nodos y resultados que se hayan registrado. Una shell abierta puede tener una lista vacía. Para ver tus terminales usa `poimen pane list --workspace w1`.
+
+### Consultar un recurso
+
+Cada línea de `control list` contiene una página JSON. En `page.items` verás el tipo `kind`, el identificador `uid` y la fase `status.phase` de cada recurso. Con `jq` puedes consultar la primera ejecución que encuentres.
+
+```bash
+uid=$(poimen control list w1 | jq -r '.page.items[] | select(.kind=="Run") | .uid' | sed -n '1p')
+if [ -n "$uid" ]; then
+  poimen control get w1 "$uid"
+fi
+```
+
+### Esperar el siguiente cambio
+
+El cursor de la última página indica hasta dónde has leído. Consérvalo tal como lo recibes y úsalo desde el mismo espacio y con la misma identidad.
+
+```bash
+cursor=$(poimen control list w1 | jq -r '.page.next.watch // empty')
+poimen control watch w1 "$cursor"
+```
+
+`watch` espera hasta 15 segundos por una actualización. Tras procesar el cambio, guarda `frame.cursor` para la próxima consulta. Si recibes `frame: null`, conserva el cursor anterior. Un latido indica que el lector sigue disponible. Cerrar la espera con `Ctrl+C` deja la tarea en su estado actual.
+
+| Respuesta | Cómo continuar |
+| --- | --- |
+| `cursor_expired` | Descarta las páginas incompletas y vuelve a listar desde el principio. |
+| `forbidden` | Comprueba tu espacio con `poimen pane resolve --current` y utiliza un destino autorizado. |
+| `unsupported_version` | Ejecuta `poimen control capabilities`. Para consultar recursos necesitas un daemon que admita v2. |
+
 ## Consultas frecuentes
 
 | Objetivo | Comando |
