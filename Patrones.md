@@ -22,6 +22,48 @@ poimen agent list
 
 Poimen reúne a los participantes y anuncia el equipo en el buzón. Revisa las entregas y usa las esperas para coordinar los pasos que dependan de otro resultado. Que los paneles estén abiertos solo indica que el equipo ha arrancado.
 
+## Previsualizar un flujo sin abrir terminales
+
+Usa `poimen pattern plan` para revisar qué tareas pueden empezar y qué necesita cada una. Funciona con archivos TOML o JSON, sin daemon ni proveedor de IA. La previsualización no crea sesiones ni consume cuota.
+
+Guarda este ejemplo como `revision.toml` en tu directorio de trabajo. El coordinador propone el plan. El programador y el responsable de pruebas pueden trabajar en paralelo. El revisor necesita tanto el cambio como el resultado de las pruebas.
+
+```toml
+version = 1
+coordinator = "plan"
+
+nodes = [
+  { id = "plan", role = "brain", output = "json" },
+  { id = "patch", role = "coder", inputs = [{ name = "spec", format = "json" }], output = "text" },
+  { id = "checks", role = "tester", inputs = [{ name = "spec", format = "json" }], output = "json" },
+  { id = "review", role = "reviewer", inputs = [{ name = "code", format = "text" }, { name = "tests", format = "json" }], output = "json" }
+]
+
+edges = [
+  { from = "plan", to = "patch", input = "spec" },
+  { from = "plan", to = "checks", input = "spec" },
+  { from = "patch", to = "review", input = "code" },
+  { from = "checks", to = "review", input = "tests" }
+]
+```
+
+```bash
+poimen pattern plan revision.toml --revision abc123 -- "Revisar el cambio"
+```
+
+Sustituye `abc123` por la revisión de entrada que quieras comprobar. Después de `--` escribe el objetivo. La salida contiene el texto de la tarea, así que evita incluir secretos.
+
+| Campo en la respuesta | Cómo leerlo |
+| --- | --- |
+| `preview` | `true` indica que has generado una vista previa. |
+| `ready` | Solo `plan` puede empezar en este ejemplo. |
+| `compiled.frozen.revision` | Huella del grafo. Cambia al modificar un rol o una conexión. Mover nodos en el diagrama conserva la huella. |
+| `compiled.plan.dependencies` | Las cuatro dependencias del ejemplo. Los identificadores de ejecución se generan de nuevo en cada previsualización. |
+
+Si falta un productor, revisa el nodo y el nombre de entrada que aparecen en el error. Cada entrada necesita un productor distinto y un formato igual al de su salida. Puedes usar `text`, `json` o `table/v1`. Consulta `poimen role list` si no se reconoce un rol.
+
+También puedes abrir el [ejemplo JSON](https://github.com/poimEngine/poimen/blob/main/tests/fixtures/flows/review.json) cambiando el nombre del archivo en el comando. Para abrir agentes ahora, usa `poimen pattern run` con una plantilla del catálogo. La ejecución automática de estos archivos todavía no está disponible.
+
 ## Si el equipo se queda a medias
 
 Al fallar un paso, Poimen detiene el patrón y conserva los agentes iniciados. En la TUI, `stopped at coder (1 started)` indica que falló `coder` y que el primer agente sigue disponible. Comprueba los nombres con `poimen agent list` y revisa el motivo del error. Si ya hay trabajo en marcha, puedes iniciar por separado los roles que faltan con `poimen spawn`.

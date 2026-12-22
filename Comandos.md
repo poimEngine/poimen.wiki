@@ -106,6 +106,7 @@ Si la base de datos está ocupada, el lector puede esperar hasta 2,5 segundos po
 | [Consultar un rol](https://github.com/poimEngine/poimen/wiki/Roles) | `poimen role show reviewer` |
 | [Localizar una guía](https://github.com/poimEngine/poimen/wiki/Skills) | `poimen skill explain poimen-comms` |
 | [Consultar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) | `poimen pattern show feature-flow` |
+| [Previsualizar un flujo](https://github.com/poimEngine/poimen/wiki/Patrones) | `poimen pattern plan revision.toml --revision abc123 -- "Revisar el cambio"` |
 | [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) | `poimen agent coord capacity` |
 | [Verificar un resultado](https://github.com/poimEngine/poimen/wiki/Coordinacion#verificar-un-resultado) | `poimen agent coord expect --target revision --key informe-42 --input-revision r42 --format json` |
 | [Consultar las herramientas MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) | `poimen mcp --schema` |

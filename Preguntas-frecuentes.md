@@ -12,6 +12,12 @@ En la interfaz pulsa `Ctrl-b d`. En una conexión con `poimen attach` pulsa `Ctr
 
 Comprueba que usas la misma cuenta y el mismo [directorio de ejecución](https://github.com/poimEngine/poimen/wiki/Archivos). Si falta el servicio, abre `poimen tui`. En otra terminal consulta `poimen list` y `poimen inspect s1` con tu ID real. Tras una caída del servicio, la recuperación depende de que sigan vivos el proceso de la sesión y su terminal.
 
+## ¿Cómo sé si terminó de arrancar el daemon?
+
+El mensaje `poimen daemon starting` indica que empezó el arranque. En otra terminal del mismo usuario y con la misma ruta, ejecuta `poimen list`. Una respuesta correcta confirma que el servicio está disponible, incluso si todavía no hay sesiones.
+
+Si el arranque termina con un error, revisa la ruta y los permisos indicados antes de reintentar. Conserva los archivos de estado y los bloqueos. Si aparece `startup cleanup incomplete`, comprueba los procesos de la sesión antes de repetir el trabajo.
+
 ## ¿Qué hago si perdí la respuesta de `start`?
 
 Busca la sesión con `poimen list`. Si usaste `--request-id`, repite el comando original con la misma clave. Si se perdió el holder y aparece `failed`, comprueba los resultados que dejó el programa antes de ejecutarlo otra vez. Consulta [cómo recuperar una sesión](https://github.com/poimEngine/poimen/wiki/Sesiones).
