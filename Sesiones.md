@@ -29,6 +29,10 @@ La respuesta de `start` muestra el ID de sesión y su panel. Usa ese ID para con
 
 Para comprobar si la sesión sigue viva al salir, pulsa `Ctrl-]` en `poimen attach s1` y ejecuta `poimen inspect s1`. Si aparece `state: running` con `attached_clients: 0`, el programa sigue en marcha sin clientes conectados. También puedes volver con `poimen attach s1` si se cerró la ventana del cliente.
 
+Si gestionas varias instancias, elige la del daemon antes de indicar el programa. Por ejemplo, `poimen --runtime-dir "$XDG_RUNTIME_DIR/poimen" start -- /bin/sh` utiliza el directorio habitual de Linux cuando `XDG_RUNTIME_DIR` está definido. Puedes sustituirlo por el que usa tu daemon.
+
+El separador `--` marca dónde empieza el programa. Si lo omites, las opciones de Poimen terminan al encontrar el nombre del ejecutable. En `poimen start mi-programa --runtime-dir ./datos`, el argumento `--runtime-dir ./datos` llega a `mi-programa`.
+
 ## Abrir una sola terminal desde un script
 
 Elige una clave para el trabajo y úsala desde el primer intento. Este ejemplo abre una shell para revisar el cambio 42.

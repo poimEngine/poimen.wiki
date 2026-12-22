@@ -41,6 +41,22 @@ Comprueba la configuración con `poimen config check`. Abre la paleta con `Ctrl-
 
 Si ves `missing_capability`, compara `required_capabilities` en `poimen role show inspector` con `capabilities` en `poimen vendor list`. Elige un proveedor compatible. Poimen se detiene antes de crear la pestaña del agente. Un proyecto puede añadir requisitos a un rol de usuario y debe conservar los que ya tenía.
 
+## Trabajar en una copia de Git
+
+Desde un repositorio con al menos un commit, prueba con un nombre de agente libre.
+
+```bash
+poimen spawn coder --vendor simulator --name cambios "Revisar el alcance"
+poimen agent list
+git worktree list
+```
+
+Busca `worktree` y `worktree_branch` en la respuesta de `spawn`. La copia parte del commit actual. Los cambios locales sin confirmar permanecen en la carpeta original. En la TUI abre `Ctrl-b :` y escribe `spawn coder` para usar el proveedor configurado para ese rol.
+
+Si aparece `worktree failed` o `worktree_failed`, revisa `git status`, `git worktree list` y el directorio `_worktrees` situado junto al repositorio. Confirma que Git está disponible y que el proyecto tiene un primer commit. Poimen se detiene antes de abrir la pestaña del agente.
+
+Fuera de un repositorio, el rol trabaja en el directorio actual. Si quieres usar la carpeta original dentro de Git, añade `--no-worktree` a `poimen spawn`.
+
 ## Qué protegen los controles
 
 `permission_ceiling` expresa el límite configurado para el rol. Sus valores son `deny`, `ask`, `edit` y `full`. Comprueba qué permisos aplica realmente el proveedor. Un rol con `worktree` puede usar una copia de trabajo separada del repositorio.

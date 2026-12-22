@@ -91,4 +91,17 @@ En Lua puedes usar `poimen.setup({validation = {mode = "strict"}})`. Si cambias 
 
 Poimen carga los valores integrados, el `config.toml` de usuario, el `init.lua` de usuario y por último las opciones admitidas de `.poimen/config.toml` del proyecto. Si Lua establece el mismo atajo que TOML, se aplica Lua. El proyecto puede restringir permisos. Si necesitas habilitar el lanzamiento de otros roles, conceder prioridad `lead` o ampliar los permisos de un rol, edita tus ajustes personales. Los proveedores, las máquinas y la ejecución de Lua se configuran a nivel de usuario.
 
+## Resolver un conflicto entre el proyecto y tus roles
+
+Ejecuta `poimen config check` desde el proyecto. El error identifica el archivo y la clave que hay que revisar en `.poimen/config.toml`.
+
+| Si aparece esta clave | Cómo continuar |
+| --- | --- |
+| `roles.coder.worktree` | Quita `worktree = false` para mantener la copia de Git del rol. Para una sola ejecución en el directorio original puedes usar `poimen spawn coder --no-worktree`. |
+| `roles.reviewer.must_differ_from` | Conserva el rol de referencia que ya tenías configurado o crea otro rol con un nombre distinto. |
+| `roles.<nombre>.prompt` | Guarda las instrucciones personales de un rol existente en tu configuración de usuario. Para compartir instrucciones propias del proyecto, define un rol nuevo. |
+| `patterns.<nombre>` | Da al patrón del proyecto un nombre distinto de los integrados y de tus patrones personales. Actualiza el nombre en los scripts que lo lanzan. |
+
+Puedes añadir roles, patrones y skills al proyecto. Una importación de roles con `--project` conserva el archivo anterior si alguna definición incumple estas reglas. Si has usado versiones anteriores, revisa si el archivo del proyecto contiene instrucciones personales antes de compartirlo. Editar las skills de un rol actualiza solo su lista y conserva los demás campos existentes.
+
 [Consultar todas las claves y sus rangos](https://github.com/poimEngine/poimen/blob/main/docs/configuration/schema.md) · [Archivos y directorios](https://github.com/poimEngine/poimen/wiki/Archivos) · [Atajos de teclado](https://github.com/poimEngine/poimen/wiki/Atajos)
