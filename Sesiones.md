@@ -49,7 +49,18 @@ Si se pierde la respuesta, comprueba que el daemon esté activo y repite **el mi
 
 ## Volver a una terminal con historial guardado
 
-Selecciona el panel en la TUI o ejecuta `poimen attach s1`. La terminal recupera las líneas que Lowmem haya guardado en disco. Puedes consultar el resultado con `poimen inspect s1` desde otra terminal. El campo `history_saved_lines` vuelve a cero cuando la copia se ha instalado y retirado. Si aparece `history_error`, deja abierta la sesión y consulta [cómo revisar el historial](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes).
+Selecciona el panel en la TUI o ejecuta `poimen attach s1`. En la edición con LowMem puedes volver desde una ventana de otro ancho. Poimen recupera primero las líneas guardadas y después adapta la terminal a las nuevas columnas.
+
+Desde otra terminal ejecuta `poimen inspect s1`. Sustituye `s1` por tu sesión.
+
+| Campo | Qué indica |
+| --- | --- |
+| `history_saved_lines` | Líneas asociadas a la copia en disco. Vuelve a cero al completar la recuperación. |
+| `history_disk_bytes` | Tamaño del historial guardado. Vuelve a cero al retirar la copia. |
+| `history_trimmed_lines` | Líneas que la terminal descartó al reducir el historial. |
+| `history_error` | La última operación falló. Deja abierta la sesión y [revisa el historial](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes). |
+
+Si falla la lectura, se conserva el ancho anterior. Cuando se resuelva el problema vuelve al panel. Si las líneas ya se habían recuperado y solo falló la retirada del archivo, Poimen vuelve a intentar ese último paso sin duplicarlas.
 
 ## Si se interrumpe la conexión
 

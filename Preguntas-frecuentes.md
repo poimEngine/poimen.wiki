@@ -50,8 +50,8 @@ Comprueba la red privada y SSH. Si la huella del servidor ha cambiado, verifica 
 
 1. Mantén abierta la sesión y guarda el trabajo del programa. Anota el error de `poimen inspect s1` usando el ID de tu sesión.
 2. Comprueba el espacio disponible y los permisos del [directorio de historial](https://github.com/poimEngine/poimen/wiki/Archivos). Si falló el guardado, Poimen conserva las líneas originales en memoria. Una operación pendiente puede aplazar nuevas aperturas.
-3. Si falló la lectura, conserva el archivo original. Poimen comprueba el contenido y la identidad del archivo. Sustituirlo por otro del mismo nombre impide la verificación.
-4. Una vez resuelto el problema, vuelve al panel o ejecuta `poimen attach s1`. Si la copia está dañada, puedes seguir trabajando con la pantalla actual. Evita borrar la copia o enviar su contenido en un informe público.
+3. Si al cambiar el ancho siguen apareciendo las columnas anteriores, conserva el directorio y el archivo originales. Poimen comprueba el contenido y la identidad del archivo. Sustituirlo por otro del mismo nombre impide la verificación.
+4. Una vez resuelto el problema, vuelve al panel o ejecuta `poimen attach s1`. Comprueba con `poimen inspect s1` que `history_saved_lines` y `history_disk_bytes` vuelvan a cero. Si la copia está dañada, puedes seguir trabajando con la pantalla actual. Evita borrar la copia o enviar su contenido en un informe público.
 
 ## ¿Cómo comunico un problema?
 

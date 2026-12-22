@@ -30,6 +30,15 @@ El directorio de ejecución y las carpetas de las sesiones deben pertenecer a tu
 
 Los archivos `.spill` pueden incluir texto privado que apareció en una terminal. La carpeta `history` tiene permisos `0700` y cada archivo `0600`. Conserva los archivos en su ubicación mientras la sesión siga abierta. Al recuperar las líneas se retira la copia correspondiente. Estos archivos dependen del proceso de la terminal y tienen una función distinta de las copias de seguridad.
 
+En Linux, si `poimen inspect s1` muestra líneas en disco, puedes revisar los permisos sin abrir el archivo. Para la instancia predeterminada usa el ID de tu sesión en este ejemplo.
+
+```bash
+historial="${XDG_STATE_HOME:-$HOME/.local/state}/poimen/history"
+stat -c '%U %a %h %n' -- "$historial" "$historial/s1.spill"
+```
+
+El comando muestra propietario, permisos, número de enlaces y ruta. Ambos elementos deben pertenecer a tu usuario. El archivo debe tener un solo enlace. Si usas otra instancia, busca `history` junto a su `state.db`. Poimen rechaza los cambios de permisos y conserva la copia para que puedas [reintentar la recuperación](https://github.com/poimEngine/poimen/wiki/Sesiones).
+
 ## Conservar los datos
 
 - Mantén privados los directorios. Los archivos `daemon.auth` y `holder.auth` contienen credenciales locales. Evita compartirlos junto con los registros de diagnóstico.
