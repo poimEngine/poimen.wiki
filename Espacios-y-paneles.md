@@ -20,7 +20,9 @@ Los nombres del esquema ilustran una forma de organizar el trabajo.
 
 En una terminal externa puedes listar y administrar todos tus espacios. Desde un panel que reconoce el daemon, `poimen list`, `poimen workspace list` y `poimen agent list` muestran su espacio. Si inicias una sesión desde una shell ordinaria de ese panel, heredará el mismo espacio por defecto.
 
-Para crear otro espacio o gestionar sesiones de otro proyecto, abre una terminal externa. Desde un agente registrado, usa [la delegación por rol](https://github.com/poimEngine/poimen/wiki/Coordinacion#crear-un-hijo). Estos límites se aplican a las operaciones del daemon. Los programas conservan los permisos de la cuenta del sistema.
+Para crear otro espacio o gestionar sesiones de otro proyecto, abre una terminal externa. Desde un agente registrado, usa [la delegación por rol](https://github.com/poimEngine/poimen/wiki/Coordinacion#crear-un-hijo). El panel conserva sus límites aunque su programa cambie de sesión Unix con `setsid` mientras Poimen pueda seguir la cadena de procesos padre.
+
+El proceso que mantiene viva cada terminal se llama *holder*. Para redimensionar una terminal o escribir en ella como propietario, usa la TUI o la CLI desde una terminal externa. Las escrituras delegadas requieren una concesión vigente. Si necesitas aislar programas de terceros, utiliza cuentas del sistema separadas. Un proceso que pierde tanto su sesión original como sus ancestros puede parecer un cliente externo.
 
 ## Montar esta distribución
 

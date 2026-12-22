@@ -43,6 +43,10 @@ El cálculo deja el 15 % del presupuesto para coordinación. Estos son los valor
 
 Las reservas se usan para decidir si cabe otra sesión. Los programas que ya están abiertos pueden seguir consumiendo memoria.
 
+Con los roles incluidos, `poimen spawn brain` desde una terminal externa solicita la reserva Lead de 256 MiB. Desde una shell administrada, la misma orden solicita la reserva ordinaria de 128 MiB. Cambiar `POIMEN_ROLE` en el panel no eleva su prioridad. Para delegar trabajo desde un agente registrado, usa [la delegación por rol](https://github.com/poimEngine/poimen/wiki/Coordinacion#crear-un-hijo).
+
+El daemon comprueba los cambios en `config.toml` e `init.lua` antes de reutilizar las reservas por rol. Si falla la lectura, se aplica la reserva de trabajador. Revisa los archivos con `poimen config check`.
+
 Si aparece `queued: resource_capacity`, el daemon ya ha esperado brevemente y la solicitud ha terminado. Guarda tu trabajo, libera memoria y vuelve a pedir la sesión. Si el mensaje indica que falta una medición, comprueba el acceso a `/proc` y los límites del servicio. Una medición ausente también pausa las aperturas.
 
 ### Averiguar por qué una terminal espera

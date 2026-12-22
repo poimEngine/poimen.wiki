@@ -16,6 +16,14 @@ Comprueba que usas la misma cuenta y el mismo [directorio de ejecución](https:/
 
 Busca la sesión con `poimen list`. Si usaste `--request-id`, repite el comando original con la misma clave. Si se perdió el holder y aparece `failed`, comprueba los resultados que dejó el programa antes de ejecutarlo otra vez. Consulta [cómo recuperar una sesión](https://github.com/poimEngine/poimen/wiki/Sesiones).
 
+## ¿Por qué un comando tarda en responder al recuperar una sesión?
+
+Si Poimen está identificando el proceso del panel, una consulta desde dentro puede esperar hasta cinco segundos. Desde una terminal externa, usa `poimen list` y `poimen inspect s1` con el ID de tu sesión. Si ves `starting`, espera a que pase a `running` antes de repetir la consulta. Evita abrir otra copia del mismo trabajo.
+
+## ¿Debo volver a abrir las sesiones después de actualizar?
+
+Cada terminal conserva el proceso que la inició, incluso al reiniciar el daemon. Para que las sesiones ya abiertas utilicen los controles de la versión nueva, guarda el trabajo, termina esas sesiones y vuelve a abrirlas con el ejecutable actualizado.
+
 ## ¿Por qué no puedo escribir en un panel?
 
 Mira el indicador de modo. En `NAV` selecciona el panel y pulsa Enter. Si ves `[RO]`, el panel tiene bloqueada la entrada. Usa `Ctrl-b l` cuando quieras intervenir. Si aparece `PTY`, las teclas van al programa. Pulsa `Ctrl-\` para volver a la navegación.
