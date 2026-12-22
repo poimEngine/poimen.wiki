@@ -28,6 +28,13 @@ Para usar `Ctrl-b v`, pulsa Ctrl y b a la vez, suéltalos y pulsa v. Una letra m
 
 En el explorador usa `j` y `k` para recorrer, `h` y `l` para plegar y desplegar, y `/` para filtrar. Si usaste `poimen attach`, la combinación para desconectarte es `Ctrl-]`.
 
+## Trabajar con el explorador y las listas
+
+- En `NAV`, `F2` o `Espacio r r` abre el nombre de la fila seleccionada. Usa `Ctrl-u` para vaciarlo, Enter para guardar o Esc para cancelar.
+- En una pestaña vacía, Enter o un clic abre la primera terminal. En un panel ya abierto, Enter pasa el teclado a ese panel.
+- Usa las flechas, `j` y `k` o la rueda para recorrer una lista larga. El indicador `17/24` significa que estás en la fila 17 de 24.
+- Mientras una vista está abierta sobre la terminal, los botones del fondo quedan inactivos. Usa Esc o `q` para cerrarla. La rueda sobre Agents desplaza su lista sin cambiar de sesión.
+
 ## Abrir una vista
 
 En `NAV` pulsa la letra de la tabla o `:` para abrir la paleta. En `PTY` usa `Ctrl-b :`. Escribe la orden sin repetir los dos puntos y pulsa Enter.

@@ -8,9 +8,9 @@ Para encontrar la configuración de tu cuenta ejecuta `poimen config path`. Las 
 | Ajustes dinámicos de usuario | `~/.config/poimen/init.lua` |
 | Instrucciones reutilizables | `~/.config/poimen/skills/<nombre>/SKILL.md` |
 | Ajustes e instrucciones del proyecto | `.poimen/config.toml` y `.poimen/skills/` dentro del proyecto |
-| Buzón, agentes, esperas y registro de eventos | `~/.local/state/poimen/state.db` |
+| Nombres, buzón, agentes, esperas y registro de eventos | `~/.local/state/poimen/state.db` |
 | Copias temporales del historial de Lowmem | `~/.local/state/poimen/history/s1.spill` para la sesión `s1` |
-| Contadores de identificadores | `~/.local/state/poimen/topology.json` |
+| Espacios, pestañas y contadores de identificadores | `~/.local/state/poimen/topology.json` |
 | Conexiones y procesos en curso | `$XDG_RUNTIME_DIR/poimen/` y su subdirectorio `sessions/` |
 
 Si defines rutas absolutas en `XDG_CONFIG_HOME` o `XDG_STATE_HOME`, sustituyen a `~/.config` y `~/.local/state` respectivamente. El subdirectorio `poimen` se mantiene.
@@ -31,8 +31,10 @@ Los archivos `.spill` pueden incluir texto privado que apareció en una terminal
 
 - Mantén privados los directorios. Los archivos `daemon.auth` y `holder.auth` contienen credenciales locales. Evita compartirlos junto con los registros de diagnóstico.
 - Para mover los ajustes a otra máquina, revisa y copia solo los archivos de configuración y las skills que necesites. Ajusta las rutas y los proveedores en el destino.
-- Para guardar el estado, usa una copia consistente de SQLite y conserva los contadores correspondientes. Copiar solo `state.db` mientras está abierta puede dejar fuera escrituras recientes.
+- Para guardar el estado, usa una copia consistente de SQLite y guarda el `topology.json` de la misma instancia y del mismo momento. Copiar solo `state.db` mientras está abierta puede dejar fuera escrituras recientes.
 - Si falla el arranque, conserva la base, los archivos `-wal` y `-shm` y los bloqueos. Identifica primero qué instancia está activa.
+
+Al actualizar desde una versión que solo guardaba contadores, se recuperan los espacios y pestañas que se pueden identificar por sus sesiones. Si un espacio vacío nunca se guardó, tendrás que volver a crearlo.
 
 El buzón puede sobrevivir a un reinicio de la máquina. Una sesión interactiva depende del proceso y de su terminal en ejecución.
 

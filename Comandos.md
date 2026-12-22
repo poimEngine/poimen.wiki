@@ -13,6 +13,8 @@
 
 Sustituye los identificadores por los de tu instancia. Para abrir una shell nueva en la carpeta actual usa `poimen start --cwd "$PWD" -- /bin/sh`.
 
+Los listados de espacios, pestañas y paneles incluyen el campo `name`. Su valor es `null` si no has asignado una etiqueta. Para dar nombre a un panel usa `poimen pane rename w1:p1 "Servidor"`. Para quitar la etiqueta, repite el comando sin el nombre. En los scripts sigue usando los identificadores.
+
 Si vas a automatizar el inicio, usa `poimen start --request-id revision-42 -- /bin/sh`. Conserva la clave para [recuperar la sesión si se corta la conexión](https://github.com/poimEngine/poimen/wiki/Sesiones). Para consultar el consumo en bytes de una terminal activa, ejecuta `poimen inspect s1`.
 
 ## Ejecutar una orden y esperar una señal

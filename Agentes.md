@@ -26,6 +26,8 @@ Elige una de las dos formas para evitar lanzar el encargo dos veces. El proveedo
 
 ## Seguir el trabajo
 
+Puedes [poner una etiqueta al panel](https://github.com/poimEngine/poimen/wiki/Espacios-y-paneles) para reconocer la tarea. Agents y el explorador mostrarán esa etiqueta. Para enviar mensajes usa siempre el nombre que figura en `poimen agent list`.
+
 El panel **Agents** agrupa las sesiones que necesitan atención. Pulsa `Ctrl-b !` para saltar a la siguiente o usa `poimen agent list` desde otra terminal. Si el agente pide autorización, revisa su panel antes de responder.
 
 [Elegir un rol](https://github.com/poimEngine/poimen/wiki/Roles) · [Personalizar instrucciones](https://github.com/poimEngine/poimen/wiki/Skills) · [Pedir trabajo a otro agente](https://github.com/poimEngine/poimen/wiki/Mensajes)

@@ -23,9 +23,24 @@ Los nombres del esquema ilustran una forma de organizar el trabajo.
 3. Pulsa `Ctrl-b t` para abrir la pestaña de revisión. Regresa con `Ctrl-b [` y avanza con `Ctrl-b ]`.
 4. Crea otro espacio con `Ctrl-b W`. Usa `Ctrl-b e` para enfocar el explorador y seleccionar el espacio que necesitas.
 
+## Reservar una pestaña vacía
+
+Con el daemon activo, ejecuta `poimen workspace new`. Si devuelve `w2`, crea allí una pestaña con `poimen tab new --workspace w2`. Consulta sus IDs cuando quieras.
+
+```bash
+poimen workspace list
+poimen tab list --workspace w2
+```
+
+El espacio y la pestaña se conservan al reiniciar el daemon aunque no hayas abierto una terminal. Un espacio vacío tiene `pane_count` igual a cero. Una pestaña vacía tiene `panes` igual a `[]`.
+
+Busca la pestaña en el árbol lateral. La barra superior solo muestra pestañas con sesiones. Pulsa `Ctrl-b e`, recorre el árbol con `j` y `k` y pulsa Enter sobre la pestaña para abrir una shell. También puedes hacer clic en ella. Si prefieres la CLI y su ID es `w2:t3`, usa `poimen start --tab w2:t3 -- /bin/sh`. Sustituye los IDs del ejemplo por los que devolvió tu instancia.
+
 ## Poner nombres
 
-En la TUI pulsa `Ctrl-b :` y escribe `rename ws Aplicación` para nombrar el espacio activo. Usa `rename tab Desarrollo` para la pestaña y `rename pane Editor` para el panel. Para borrar el nombre del panel escribe `rename pane`.
+Para renombrar cualquier fila visible, pulsa `Ctrl-b e`, selecciónala con `j` y `k` y pulsa `F2` o `Espacio r r`. La línea inferior muestra el ID de destino y su nombre actual. Puedes editar el nombre con Retroceso o vaciarlo con `Ctrl-u`. Enter guarda y Esc cancela. Guardar el campo vacío quita el nombre. La sesión que estabas usando sigue activa.
+
+Para cambiar el elemento activo desde la paleta, pulsa `Ctrl-b :` y escribe `rename ws Aplicación` para nombrar el espacio activo. Usa `rename tab Desarrollo` para la pestaña y `rename pane Editor` para el panel. Para borrar el nombre del panel escribe `rename pane`.
 
 También puedes usar la CLI con los identificadores de tu instancia.
 
@@ -36,6 +51,12 @@ poimen pane rename w1:p1 "Editor"
 ```
 
 Los nombres se guardan en la máquina y admiten hasta 32 caracteres. Elige un nombre distinto para cada elemento del mismo grupo. El identificador que usan tus scripts se mantiene aunque cambies el nombre.
+
+### Cuando el panel pertenece a un agente
+
+El nombre que pongas al panel se muestra en el árbol y en Agents. Si lo quitas, vuelve a aparecer el nombre del agente o, si no hay agente, el identificador del panel. Puedes filtrar con `/` por nombre visible, nombre del agente o ID.
+
+Por ejemplo, un panel llamado `Revisión` puede pertenecer a `@dev`. Envía los mensajes a `@dev`. Consulta `poimen pane list` para ver la etiqueta en `name` y `poimen agent list` para ver el nombre registrado.
 
 ## Reconocer la actividad de una terminal
 
