@@ -117,6 +117,11 @@ Si la base de datos está ocupada, el lector puede esperar hasta 2,5 segundos po
 | Cancelar el flujo | `poimen pattern cancel w1 "$RUN"` |
 | Entregar desde el agente asignado | `poimen pattern submit < resultado.json` |
 | Registrar una consulta del agente | `poimen pattern consult REF` |
+| [Ver trabajos y preguntas](https://github.com/poimEngine/poimen/wiki/Trabajo) | `poimen work list w1` |
+| Esperar un resultado o una pregunta | `poimen work wait w1 "$RUN" --timeout-ms 30000` |
+| Leer una pregunta con el identificador de `pending` | `poimen work question w1 "$Q"` |
+| Responder desde el puesto de operador | `poimen work answer w1 "$Q" -- "Usa la serie A"` |
+| Obtener el resultado del nodo `review` | `poimen work result w1 "$RUN" review` |
 | [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) | `poimen agent coord capacity` |
 | [Verificar un resultado](https://github.com/poimEngine/poimen/wiki/Coordinacion#verificar-un-resultado) | `poimen agent coord expect --target revision --key informe-42 --input-revision r42 --format json` |
 | [Consultar las herramientas MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) | `poimen mcp --schema` |

@@ -18,6 +18,7 @@
 - [Roles y permisos](https://github.com/poimEngine/poimen/wiki/Roles)
 - [Crear y asignar skills](https://github.com/poimEngine/poimen/wiki/Skills)
 - [Lanzar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones)
+- [Seguir el trabajo y responder](https://github.com/poimEngine/poimen/wiki/Trabajo)
 - [Mensajes y esperas](https://github.com/poimEngine/poimen/wiki/Mensajes)
 - [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion)
 

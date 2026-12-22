@@ -46,6 +46,7 @@ En `NAV` pulsa la letra de la tabla o `:` para abrir la paleta. En `PTY` usa `Ct
 | `R` | `:role list` | [Roles y permisos](https://github.com/poimEngine/poimen/wiki/Roles) |
 | `S` | `:skill list` | [Crear y asignar skills](https://github.com/poimEngine/poimen/wiki/Skills) |
 | `P` | `:patterns` | [Lanzar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) |
+| | `:work` | [Ver resultados y responder a un agente](https://github.com/poimEngine/poimen/wiki/Trabajo) |
 | `M` | `:hosts` | [Acceso por SSH](https://github.com/poimEngine/poimen/wiki/Equipos-remotos) |
 
 Para consultar la ayuda usa `:help`. [Cambiar el prefijo y los atajos](https://github.com/poimEngine/poimen/wiki/Configuracion)

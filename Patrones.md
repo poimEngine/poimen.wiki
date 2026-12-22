@@ -99,6 +99,8 @@ También puedes usar el [ejemplo JSON](https://github.com/poimEngine/poimen/blob
 
 ## Ejecutar un flujo local
 
+Para [seguir el flujo desde la TUI y responder preguntas](https://github.com/poimEngine/poimen/wiki/Trabajo), abre `:work` en el espacio donde lo iniciaste. La CLI reconoce la misma ejecución con `poimen work list w1`.
+
 Inicia el flujo desde una terminal externa de la misma cuenta que el daemon. El operador autoriza el lanzamiento. Los agentes reciben su encargo y entregan el resultado desde sus propios paneles.
 
 1. Comprueba con `poimen role list` los proveedores de los cuatro roles. El flujo requiere un adaptador que reciba instrucciones. Son compatibles `simulator` y `claude`. Si usas un proveedor externo, comprueba los permisos, la cuota y que el programa `poimen` esté en el PATH de los agentes.
@@ -130,7 +132,7 @@ poimen pattern submit < resultado.json
 
 La primera entrega válida fija el contenido. Comprueba el recibo y termina el proceso cuando acabes. El nodo siguiente espera la salida del proceso y la validación del resultado. El límite por entrega es de 8192 bytes UTF-8. `json` requiere un objeto. Para una tabla `table/v1` consulta el [formato de resultados](https://github.com/poimEngine/poimen/wiki/Coordinacion).
 
-Antes de pedir una aclaración, el agente registra la referencia con `poimen pattern consult REF` y envía la consulta por el [buzón](https://github.com/poimEngine/poimen/wiki/Mensajes). Para reintentar sin contar otra ronda, usa `--request-id UUID` desde la primera solicitud. La tercera consulta pausa el flujo.
+Si la pregunta va dirigida al operador, usa [`poimen work ask`](https://github.com/poimEngine/poimen/wiki/Trabajo) y espera la respuesta. Si va dirigida a otro agente, registra la referencia con `poimen pattern consult REF` y envía la consulta por el [buzón](https://github.com/poimEngine/poimen/wiki/Mensajes). Para reintentar sin contar otra ronda, usa `--request-id UUID` desde la primera solicitud. La tercera consulta pausa el flujo.
 
 ## Resolver una espera
 

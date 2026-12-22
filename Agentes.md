@@ -50,6 +50,8 @@ Desde el panel de un agente, `poimen agent coord identity` indica si puede solic
 
 ## Seguir el trabajo
 
+Para un flujo gestionado, abre `:work` y selecciona la pregunta con `j` o `k`. Pulsa `a` para escribir la respuesta. Puedes [continuar por CLI o volver a entrar en la TUI](https://github.com/poimEngine/poimen/wiki/Trabajo) desde otra sesión del mismo equipo.
+
 Puedes [poner una etiqueta al panel](https://github.com/poimEngine/poimen/wiki/Espacios-y-paneles) para reconocer la tarea. Agents y el explorador mostrarán esa etiqueta. Para enviar mensajes usa siempre el nombre que figura en `poimen agent list`.
 
 El panel **Agents** agrupa las sesiones que necesitan atención. Pulsa `Ctrl-b !` para saltar a la siguiente o usa `poimen agent list` desde otra terminal. Si el agente pide autorización, revisa su panel antes de responder.
