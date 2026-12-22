@@ -88,6 +88,8 @@ poimen control watch w1 "$cursor"
 
 `watch` espera hasta 15 segundos por una actualización. Tras procesar el cambio, guarda `frame.cursor` para la próxima consulta. Si recibes `frame: null`, conserva el cursor anterior. Un latido indica que el lector sigue disponible. Cerrar la espera con `Ctrl+C` deja la tarea en su estado actual.
 
+Si la base de datos está ocupada, el lector puede esperar hasta 2,5 segundos por un bloqueo de SQLite. Este límite es independiente de los 15 segundos para recibir un cambio. Si la consulta falla antes de entregarte un evento, vuelve a usar el último cursor que procesaste.
+
 | Respuesta | Cómo continuar |
 | --- | --- |
 | `cursor_expired` | Descarta las páginas incompletas y vuelve a listar desde el principio. |

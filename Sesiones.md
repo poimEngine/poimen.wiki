@@ -27,6 +27,8 @@ poimen list
 
 La respuesta de `start` muestra el ID de sesión y su panel. Usa ese ID para conectarte. Si ya abriste la TUI en esta máquina, puedes aprovechar el daemon existente.
 
+Para comprobar si la sesión sigue viva al salir, pulsa `Ctrl-]` en `poimen attach s1` y ejecuta `poimen inspect s1`. Si aparece `state: running` con `attached_clients: 0`, el programa sigue en marcha sin clientes conectados. También puedes volver con `poimen attach s1` si se cerró la ventana del cliente.
+
 ## Abrir una sola terminal desde un script
 
 Elige una clave para el trabajo y úsala desde el primer intento. Este ejemplo abre una shell para revisar el cambio 42.

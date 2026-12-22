@@ -40,6 +40,32 @@ poimen.setup({
 
 Lua se ejecuta en un entorno limitado de configuración. Puedes calcular valores y devolver una tabla. No hay acceso a `os`, `io` ni `require`. Si solo necesitas valores fijos, basta con TOML.
 
+## Añadir un perfil de shell sin perder el predeterminado
+
+Para conservar una shell normal y añadir una de inicio de sesión, define primero `plain` en tu `config.toml` de usuario. Si ya tienes la tabla `[session]`, añade la opción dentro de la tabla existente.
+
+```toml
+[session]
+default_shell_profile = "plain"
+
+[shell_profiles.plain]
+program = "/bin/sh"
+```
+
+Añade el perfil `login` en tu `init.lua` de usuario, antes de cualquier `return` final.
+
+```lua
+poimen.setup({
+  shell_profiles = {
+    login = { program = "/bin/sh", args = { "-l" } },
+  },
+})
+```
+
+Ejecuta `poimen config check`. Poimen conserva `plain` como perfil predeterminado y añade `login`. Si usas el mismo nombre en ambos archivos, Lua reemplaza ese perfil completo. Incluye los argumentos que quieras conservar.
+
+Para elegir `login` solo en un proyecto, usa `default_shell_profile = "login"` dentro de `[session]` en su `.poimen/config.toml`. El proyecto solo puede seleccionar perfiles que hayas definido en tus archivos de usuario.
+
 ## Limitar compilaciones y pruebas
 
 Para compartir los límites de [`poimen validate`](https://github.com/poimEngine/poimen/wiki/Tareas) entre proyectos, añade esta sección al `config.toml` de usuario. El ejemplo permite dos órdenes a la vez y solicita dos trabajadores por orden.

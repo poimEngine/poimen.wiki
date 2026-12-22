@@ -28,6 +28,12 @@ Cada terminal conserva el proceso que la inició, incluso al reiniciar el daemon
 
 Mira el indicador de modo. En `NAV` selecciona el panel y pulsa Enter. Si ves `[RO]`, el panel tiene bloqueada la entrada. Usa `Ctrl-b l` cuando quieras intervenir. Si aparece `PTY`, las teclas van al programa. Pulsa `Ctrl-\` para volver a la navegación.
 
+## ¿Qué significa `revocation pending`?
+
+Si integras un cliente del protocolo local, ese aviso indica que Poimen todavía no ha confirmado la retirada de un permiso. Conserva el ID de sesión y el `grant_id`. El daemon vuelve a intentarlo mientras la sesión sigue activa.
+
+Desde el cliente propietario puedes repetir `revoke_access` con ambos identificadores. Espera `access_revoked` o comprueba que `list_access` indique `revoked: true`. Un alta pendiente puede faltar en la lista. Evita repetir `grant_access` porque crearías otro permiso.
+
 ## ¿Por qué mi cambio de configuración no aparece?
 
 Desde la carpeta del proyecto ejecuta `poimen config path`, `poimen config check` y `poimen config show`. Una clave en `init.lua` puede sustituir el valor de `config.toml`. Corrige el archivo y recarga con `Ctrl-b r`. Consulta [el orden en que se cargan los ajustes](https://github.com/poimEngine/poimen/wiki/Configuracion).
