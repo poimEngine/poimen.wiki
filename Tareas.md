@@ -45,6 +45,41 @@ Las reservas se usan para decidir si cabe otra sesión. Los programas que ya est
 
 Si aparece `queued: resource_capacity`, el daemon ya ha esperado brevemente y la solicitud ha terminado. Guarda tu trabajo, libera memoria y vuelve a pedir la sesión. Si el mensaje indica que falta una medición, comprueba el acceso a `/proc` y los límites del servicio. Una medición ausente también pausa las aperturas.
 
+### Averiguar por qué una terminal espera
+
+Si quieres ver las decisiones de memoria al abrir terminales, inicia el daemon con el registro activo.
+
+```bash
+POIMEN_ADMISSION_LOG=1 poimen daemon
+```
+
+Abre una sesión desde otro cliente. En la terminal del daemon busca un registro JSON con `event` igual a `admission`. Lee `reason` para conocer el motivo, `wait_ms` para ver la espera y `outcome` para saber si se reservó memoria. `sample_age_ms` indica la antigüedad de las mediciones y `reused` cuántas se reutilizaron. Para dejar de registrar estas decisiones, inicia el daemon sin esa variable la próxima vez.
+
+## Compartir recursos entre compilaciones
+
+Puedes limitar cuántas órdenes finitas ejecutan a la vez tus terminales y agentes. Haz que cada uno use `poimen validate`. Funciona con el daemon apagado. Desde un proyecto Rust con `Cargo.toml`, ejecuta por ejemplo lo siguiente.
+
+```bash
+poimen validate --input Cargo.toml --workers 2 --max-concurrent 2 -- cargo check
+```
+
+Si cuatro terminales ejecutan esta orden, entran hasta dos a la vez. A cada herramienta se le solicitan dos trabajadores mediante `POIMEN_VALIDATION_WORKERS`, `CARGO_BUILD_JOBS` y `RUST_TEST_THREADS`. El programa decide si respeta esas variables. Los procesos iniciados directamente fuera de Poimen quedan fuera de la cola.
+
+Para ejecutar una orden a solas y esperar como máximo un minuto entre cola y ejecución, usa `--exclusive` y `--timeout-ms`.
+
+```bash
+poimen validate --input Cargo.toml --exclusive --timeout-ms 60000 -- cargo fmt --check
+```
+
+- Repite `--input` por cada archivo que quieras vigilar. Si uno cambia o se sustituye durante la espera, verás `input_changed` y tendrás que revisar el cambio antes de volver a ejecutar la orden.
+- La cola se comparte entre procesos de tu cuenta con el mismo `XDG_RUNTIME_DIR`. Si ves `unsafe_runtime`, comprueba que sea un directorio absoluto privado de tu propiedad con modo `0700`, sin enlaces simbólicos en la ruta.
+- Si recibes `invalid_config`, ejecuta `poimen config check`. Además de la sintaxis, revisa los permisos del directorio de configuración. Poimen rechaza los ajustes si otros usuarios o el grupo pueden escribir en él.
+- Si no indicas plazo, dispones de diez minutos. Pulsa `Ctrl+C` para cancelar. Con `process_group_limited` la limpieza de procesos que se independicen puede quedar incompleta.
+
+Poimen devuelve un informe JSON. `queue_ms` mide la espera, `workers` muestra el límite solicitado y `outcome` indica el resultado. Si lees `failed`, consulta `exit_code`. La orden se ejecuta sin interacción y su salida se descarta. Cuando necesites los mensajes de la herramienta, configúrala para escribir en un archivo privado.
+
+Puedes [guardar los límites en tu configuración](https://github.com/poimEngine/poimen/wiki/Configuracion) para compartirlos entre proyectos.
+
 ## Qué ocurre con el historial al faltar memoria
 
 En una instalación con Lowmem, Poimen revisa el consumo cada dos segundos. Para reducirlo elige una terminal sin clientes conectados, con al menos 30 segundos sin actividad y 256 KiB de líneas antiguas. La pantalla visible y la salida reciente siguen disponibles.

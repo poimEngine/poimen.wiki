@@ -43,6 +43,7 @@ Desde dentro de un panel puedes consultar su pantalla con `poimen pane read --cu
 | [Consultar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) | `poimen pattern show feature-flow` |
 | [Consultar el buzón del panel](https://github.com/poimEngine/poimen/wiki/Mensajes) | `poimen agent inbox --current --unread` |
 | [Ver máquinas](https://github.com/poimEngine/poimen/wiki/Equipos-remotos) | `poimen machine list` |
+| [Ejecutar una orden con límite compartido](https://github.com/poimEngine/poimen/wiki/Tareas) | `poimen validate --input Cargo.toml -- cargo check` |
 | [Consultar la política de memoria](https://github.com/poimEngine/poimen/wiki/Tareas) | `poimen policy 64 1024` |
 | [Validar los ajustes](https://github.com/poimEngine/poimen/wiki/Configuracion) | `poimen config check` |
 

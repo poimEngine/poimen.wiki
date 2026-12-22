@@ -40,6 +40,21 @@ poimen.setup({
 
 Lua se ejecuta en un entorno limitado de configuración. Puedes calcular valores y devolver una tabla. No hay acceso a `os`, `io` ni `require`. Si solo necesitas valores fijos, basta con TOML.
 
+## Limitar compilaciones y pruebas
+
+Para compartir los límites de [`poimen validate`](https://github.com/poimEngine/poimen/wiki/Tareas) entre proyectos, añade esta sección al `config.toml` de usuario. El ejemplo permite dos órdenes a la vez y solicita dos trabajadores por orden.
+
+```toml
+[validation]
+mode = "explicit"
+workers = 2
+max_concurrent = 2
+```
+
+Los dos números son obligatorios en modo explícito y aceptan valores de 1 a 65535. Para el modo predeterminado usa `mode = "strict"` y quita las dos líneas numéricas. Se ejecuta una orden con un trabajador. Con `mode = "adaptive"` también debes quitar ambas líneas. Las compilaciones actuales usan el respaldo estricto en ese modo.
+
+En Lua puedes usar `poimen.setup({validation = {mode = "strict"}})`. Si cambias de modo, revisa ambos archivos para evitar mezclar las opciones explícitas con las adaptativas. Estos ajustes son personales y se leen en cada ejecución. `poimen config explain validation` muestra los valores efectivos. El límite de sesiones interactivas se ajusta por separado con `session.max_concurrent`.
+
 ## Aplicar el cambio
 
 1. Ejecuta `poimen config check` desde el directorio del proyecto.
