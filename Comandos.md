@@ -10,12 +10,19 @@
 | Un espacio de trabajo | `poimen workspace list` | `w1` |
 | Una pestaña | `poimen tab list --workspace w1` | `w1:t1` |
 | Un panel | `poimen pane list --workspace w1` | `w1:p1` |
+| La sesión de un panel abierto | `poimen pane resolve w1:p1` | `s1` |
 
 Sustituye los identificadores por los de tu instancia. Para abrir una shell nueva en la carpeta actual usa `poimen start --cwd "$PWD" -- /bin/sh`.
 
 Los listados de espacios, pestañas y paneles incluyen el campo `name`. Su valor es `null` si no has asignado una etiqueta. Para dar nombre a un panel usa `poimen pane rename w1:p1 "Servidor"`. Para quitar la etiqueta, repite el comando sin el nombre. En los scripts sigue usando los identificadores.
 
 Si vas a automatizar el inicio, usa `poimen start --request-id revision-42 -- /bin/sh`. Conserva la clave para [recuperar la sesión si se corta la conexión](https://github.com/poimEngine/poimen/wiki/Sesiones). Para consultar el consumo en bytes de una terminal activa, ejecuta `poimen inspect s1`.
+
+### Identificar la sesión de un panel
+
+Si tienes el ID del panel, usa `poimen pane resolve w1:p1`. La respuesta indica el panel en `pane`, la sesión en `session`, su estado en `state.kind` y la máquina, el espacio y la pestaña en `topology`. Usa el ID de sesión con `poimen inspect` para consultar el proceso.
+
+Dentro de una shell administrada, ejecuta `poimen pane resolve --current` para ver dónde estás. Desde otra terminal, pasa el ID explícito. Si recibes `unknown_pane`, vuelve a listar los paneles abiertos.
 
 ## Ejecutar una orden y esperar una señal
 
@@ -27,7 +34,21 @@ poimen pane wait-output w1:p1 --match PANEL_OK --timeout-ms 3000
 poimen pane read w1:p1 --mode recent --lines 6
 ```
 
-La espera busca `PANEL_OK` durante tres segundos. El formato de `printf` evita que el eco del comando contenga la señal completa. Busca `"matched": true` y revisa el campo `text` de la lectura. Si repites la operación, elige una señal distinta para evitar coincidencias con la salida anterior.
+La espera busca `PANEL_OK` durante un máximo de tres segundos. El formato de `printf` evita que el eco del comando contenga la señal completa. Busca `"matched": true` y revisa el campo `text` de la lectura. Si repites la operación, elige una señal distinta. La búsqueda incluye la salida reciente y lo que ya está visible en la pantalla.
+
+Para consultar lo que ya apareció sin esperar texto nuevo, usa una expresión regular y un plazo de cero.
+
+```bash
+poimen pane wait-output w1:p1 --regex 'PANEL_[A-Z]+' --timeout-ms 0
+```
+
+El campo `match` contiene el texto encontrado. `output_offset` indica la posición en bytes al final de la salida reciente. Por defecto, la espera dura hasta cinco segundos, incluida la conexión. Con cero, Poimen hace una sola consulta y limita la comunicación local a un segundo.
+
+| Si recibes | Qué hacer |
+| --- | --- |
+| `timeout` | Lee la salida reciente y comprueba el patrón. Puedes repetir `wait-output`. Repetir `pane run` ejecutaría otra vez la orden. |
+| `session_exited` | El proceso terminó durante la espera. Revisa la sesión con `poimen inspect`. |
+| `permission_denied` | Comprueba que tienes acceso al espacio de trabajo del panel. |
 
 Desde dentro de un panel puedes consultar su pantalla con `poimen pane read --current --mode visible`.
 
