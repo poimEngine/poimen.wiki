@@ -25,6 +25,7 @@
 ### Ajustes
 
 - [TOML y Lua](https://github.com/poimEngine/poimen/wiki/Configuracion)
+- [Plugins](https://github.com/poimEngine/poimen/wiki/Plugins)
 - [Acceso por SSH](https://github.com/poimEngine/poimen/wiki/Equipos-remotos)
 
 ### Referencia
