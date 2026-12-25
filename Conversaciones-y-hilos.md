@@ -54,6 +54,10 @@ Abre `poimen tui` y entra en Chat pulsando **`C`** en modo `NAV` (tras `Ctrl-\`)
 - Los borradores sin enviar se conservan al cambiar de hilo o cerrar `:chat` (mientras no salgas de la TUI).
 - La vista mantiene en pantalla los últimos 2 MiB de texto; para historial anterior usa `poimen thread read`.
 
+![Conversación ACP en la TUI (:chat) con llamada a herramienta y aviso de permiso pendiente](images/tui-chat.png)
+
+![Tarjeta de permiso ACP mostrando el comando exacto antes de aprobar o rechazar](images/tui-chat-permiso.png)
+
 ### Atajos en la vista Chat
 
 | Contexto | Teclas |

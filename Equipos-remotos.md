@@ -45,6 +45,8 @@ poimen machine list
 3. Verás arriba tus equipos estáticos (`local` + `[machines.*]`) y debajo las secciones de tu red `poimen mesh` (`NETWORK` y `WAITING TO JOIN`).
 4. Selecciona `taller` con `j`/`k` y pulsa **`Enter`** (o haz clic) para abrir `ssh -t ... poimen tui` en una pestaña dedicada.
 
+![Modal :hosts con máquinas WireGuard estáticas y la sección NETWORK de poimen mesh](images/tui-hosts-mesh.png)
+
 | Indicador | Significado |
 | --- | --- |
 | `[online]` | El puerto SSH respondió (SSH todavía autenticará tu clave/usuario). |

@@ -41,6 +41,8 @@ En `poimen tui`, abre la consola desde la paleta (`Ctrl-b :` o `:` en `NAV`):
 - **`:work`** (espacio activo) o **`:work w1`** (espacio concreto): abre la bandeja priorizando primero los trabajos con preguntas pendientes (`?`).
 - **`:work submit @tests-first abc123 Revisar pagos`**: muestra una vista previa de confirmación (directorio, nodos, entradas, roles y límites); pulsa `y` para lanzar o `Esc` para cancelar.
 
+![Consola :work en la TUI mostrando los nodos de un flujo @tests-first](images/tui-work.png)
+
 ### Atajos dentro de `:work`
 
 | Acción | Teclas |

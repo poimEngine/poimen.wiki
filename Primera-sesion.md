@@ -20,6 +20,8 @@ Si el daemon local no estaba activo, `poimen tui` lo arranca automáticamente en
 - **Área central:** las terminales abiertas en la pestaña activa.
 - **Barra inferior:** atajos clickeables, paleta de comandos (`:`), filtro (`/`) y avisos transitorios.
 
+![Vista principal de poimen tui con espacios, pestañas, splits y panel Agents](images/tui-principal.png)
+
 ## 2. Entender los tres modos de teclado
 
 Poimen nunca secuestra `Ctrl-c` ni `Esc` cuando estás escribiendo en un programa (`vim`, `nvim`, `k9s`, agentes interactivos). Por eso distingue claramente dónde van las teclas:

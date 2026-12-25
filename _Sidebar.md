@@ -4,6 +4,7 @@
 
 - [Instalar Poimen](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen)
 - [Tu primera sesión](https://github.com/poimEngine/poimen/wiki/Primera-sesion)
+- [Ejemplos de uso](https://github.com/poimEngine/poimen/wiki/Ejemplos-de-uso)
 - [Arquitectura y seguridad](https://github.com/poimEngine/poimen/wiki/Arquitectura-y-seguridad)
 
 ### Terminal y proyecto

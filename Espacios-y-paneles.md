@@ -21,6 +21,8 @@ local (máquina)
 
 Los identificadores (`w1`, `w1:t1`, `w1:p1`) son monotónicos e inmutables; los nombres visibles son etiquetas opcionales para las personas.
 
+![Árbol de Workspaces, pestañas, paneles divididos y panel Agents en poimen tui](images/tui-principal.png)
+
 ## Variables de entorno inyectadas
 
 Cada terminal iniciada por Poimen recibe automáticamente estas seis variables autoritativas (sobrescribiendo cualquier valor previo del entorno):

@@ -11,6 +11,8 @@ En la TUI puedes abrirla de cualquiera de estas formas:
 
 La vista agrupa los archivos por **repositorio y worktree**. Si lanzaste un agente en su propio worktree (`_worktrees/poimen-...`), verás su árbol separado para revisar sus cambios de forma independiente.
 
+![Vista Git Changes (:diff) agrupada por worktree con diff unificado](images/tui-diff.png)
+
 ## Leer el estado y los diffs
 
 | Indicador | Significado |

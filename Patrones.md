@@ -22,6 +22,8 @@ poimen agent list
 
 En la TUI, pulsa **`P`** en `NAV` (o `:patterns`) para ver el árbol ASCII del equipo y pulsar `Enter` para lanzarlo.
 
+![Modal Patterns (:patterns) mostrando los patrones integrados y el árbol ASCII de delegación](images/tui-patterns.png)
+
 - Comprueba antes los proveedores configurados para cada rol: un solo patrón abre varias sesiones y puede consumir cuota en varios proveedores.
 - Si falla un paso intermedio, Poimen detiene el lanzamiento y conserva los agentes ya iniciados (`stopped at coder (1 started)`), para que puedas revisar el error y completar los pasos restantes con `poimen spawn` sin duplicar trabajo.
 

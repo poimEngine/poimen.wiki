@@ -11,6 +11,8 @@ Muestra una tabla en vivo con cada sesión:
 - **RAM atribuida** (en Linux vía cgroup v2 delegado o suma RSS en `/proc`; en macOS vía llamadas del sistema).
 - Estado (`running`, `stopping`, …) y candado de entrada (`[RO]` / `[RW]`).
 
+![Vista Tasks (:tasks) mostrando sesiones, PIDs, roles y RAM atribuida](images/tui-tasks.png)
+
 ### Atajos en Tasks
 - `j` / `k` o flechas: seleccionar sesión.
 - `Enter` (o clic en `[Focus]`): saltar al panel de esa sesión.

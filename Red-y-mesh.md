@@ -99,6 +99,8 @@ poimen mesh fleet --json
 
 Cada miembro envía cada 15 segundos una señal con su número de sesiones y memoria libre/total (nunca contenido de terminales ni archivos). Estados de presencia: `online` (< 75 s), `unknown` (75–300 s), `offline` (≥ 300 s). Si algo falla, ejecuta **`poimen mesh doctor`**: revisa paso a paso binario, configuración, relays, daemon, red y cada par indicando el comando exacto para corregirlo.
 
+![Salida real de poimen mesh: create, pair, pending, approve, grants, fleet, sessions y doctor](images/cli-mesh-workflow.png)
+
 ---
 
 ## Conceder permisos y usar terminales remotas
@@ -130,6 +132,10 @@ poimen mesh terminal <id-de-A> s1 --write    # observar y escribir (Ctrl-] para 
   - En la barra lateral **Workspaces** aparece una sección `@ID (n)` por cada equipo `online` con sus terminales compartidas (`[RO]` o `[RW]`, refrescada cada 5 s). Pulsa `Enter` (o haz clic) para abrirla en el modal remoto (`Ctrl-\` sale sin cerrar la terminal remota).
   - También puedes abrirla directamente desde la paleta con **`:remote <prefijo-de-id> <sesión> [write]`**.
   - En el modal `:hosts` (`M`), pulsa **`m`** para mostrar u ocultar los equipos remotos en la barra lateral.
+
+![Modal :hosts mostrando la flota de poimen mesh online y directa](images/tui-hosts-mesh.png)
+
+![Terminal remota de Equipo A abierta dentro de la TUI de Equipo B con :remote](images/tui-remote-terminal.png)
 
 ### 3. Túnel SSH sobre Iroh (`poimen mesh ssh`)
 

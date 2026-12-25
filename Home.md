@@ -13,7 +13,9 @@ A diferencia de un multiplexor de terminal clásico, Poimen combina en una sola 
 - **Red cifrada entre equipos (`poimen mesh`):** enlaza tus máquinas directamente o mediante tu propio relay (`poimen-net` con Iroh QUIC + TLS 1.3), comparte terminales en modo lectura o escritura y abre túneles SSH por identidad de máquina sin exponer puertos.
 - **Personalización y extensibilidad:** configuración en TOML y Lua (`config.toml` + `init.lua`), plugins locales aislados en Lua, CLI JSON estricta para scripts y SDK público en Rust (`poimen-sdk`).
 
-**[Instalar Poimen](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen) · [Tu primera sesión](https://github.com/poimEngine/poimen/wiki/Primera-sesion) · [Atajos de teclado](https://github.com/poimEngine/poimen/wiki/Atajos) · [Referencia de la CLI](https://github.com/poimEngine/poimen/wiki/Comandos)**
+**[Instalar Poimen](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen) · [Tu primera sesión](https://github.com/poimEngine/poimen/wiki/Primera-sesion) · [Ejemplos de uso](https://github.com/poimEngine/poimen/wiki/Ejemplos-de-uso) · [Atajos de teclado](https://github.com/poimEngine/poimen/wiki/Atajos) · [Referencia de la CLI](https://github.com/poimEngine/poimen/wiki/Comandos)**
+
+![Poimen TUI con árbol de workspaces, paneles divididos y panel de agentes en vivo](images/tui-principal.png)
 
 ---
 
