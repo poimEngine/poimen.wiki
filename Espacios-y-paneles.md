@@ -68,7 +68,7 @@ Por ejemplo, un panel llamado `Revisión` puede pertenecer a `@dev`. Envía los 
 
 ## Reconocer la actividad de una terminal
 
-Fíjate en la marca entre corchetes del panel o del explorador. Los agentes registrados muestran su proveedor. En Linux, las demás terminales pueden mostrar el programa en primer plano.
+Fíjate en la marca entre corchetes del panel o del explorador. Los agentes registrados muestran su proveedor. Las demás terminales pueden mostrar el programa en primer plano. En macOS, un script aparece con el nombre de su intérprete.
 
 | Marca | Significado |
 | --- | --- |

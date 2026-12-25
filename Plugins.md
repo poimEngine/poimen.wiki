@@ -1,6 +1,6 @@
 # Recibir avisos con un plugin
 
-Un plugin es un pequeño programa en Lua que reacciona a lo que pasa en Poimen. En esta versión puede hacer una cosa: mostrar un aviso cuando termina una sesión. Este ejemplo se ha **verificado en Linux x86-64**. En macOS todavía no hay soporte comprobado.
+Un plugin es un pequeño programa en Lua que reacciona a lo que pasa en Poimen. En esta versión puede hacer una cosa: mostrar un aviso cuando termina una sesión. Este ejemplo se ha **verificado en Linux x86-64 y en macOS arm64**.
 
 Usa un terminal **fuera de Poimen** para los comandos de esta página. Desde un panel no se puede aprobar ni parar un plugin, y así un agente tampoco puede hacerlo.
 

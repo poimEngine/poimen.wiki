@@ -4,7 +4,7 @@ Si el equipo va lento, abre la vista **Tasks**. Pulsa `Ctrl-b :`, escribe `tasks
 
 ## Encontrar el proceso
 
-Localiza la sesión por su ID, el rol del agente o la pestaña. La lista muestra el PID, la RAM atribuida, el estado y el bloqueo de entrada. En Linux la información depende de `/proc` y de las capacidades de cgroup disponibles. Una cifra ausente significa que la medición no está disponible.
+Localiza la sesión por su ID, el rol del agente o la pestaña. La lista muestra el PID, la RAM atribuida, el estado y el bloqueo de entrada. En Linux la información depende de `/proc` y de las capacidades de cgroup disponibles. En macOS se mide con las llamadas del sistema. Una cifra ausente significa que la medición no está disponible.
 
 - Usa las flechas y Enter para enfocar una sesión.
 - Pulsa `r` para actualizar la lista.

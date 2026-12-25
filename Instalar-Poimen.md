@@ -1,6 +1,6 @@
-# Instalar Poimen en Linux
+# Instalar Poimen
 
-Esta guía cubre Linux x86-64 con glibc. Necesitas Git, un compilador C, las herramientas habituales de compilación y Rustup. Puedes usar Poimen con una shell sin instalar un proveedor de IA.
+Esta guía cubre Linux x86-64 con glibc y macOS arm64. En macOS, las herramientas de compilación se instalan con `xcode-select --install`. No hay instalador ni versión firmada, y no se ha probado en Mac con Intel. Necesitas Git, un compilador C, las herramientas habituales de compilación y Rustup. Puedes usar Poimen con una shell sin instalar un proveedor de IA.
 
 ## Compilar
 

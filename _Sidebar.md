@@ -2,7 +2,7 @@
 
 ### Para empezar
 
-- [Instalar en Linux](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen)
+- [Instalar](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen)
 - [Tu primera sesión](https://github.com/poimEngine/poimen/wiki/Primera-sesion)
 
 ### Terminal
