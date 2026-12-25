@@ -1,52 +1,111 @@
-# Atajos de teclado
+# Atajos de teclado y guía de la TUI
 
-Para usar `Ctrl-b v`, pulsa Ctrl y b a la vez, suéltalos y pulsa v. Una letra mayúscula como `W` requiere Mayús. Estos son los valores predeterminados.
+Esta referencia recoge todos los modos, atajos, acordes estilo LazyVim, comandos `:` y controles de las vistas modales y del chat de `poimen tui`.
 
-## Escribir y navegar
+> Para ejecutar `Ctrl-b v`, pulsa `Ctrl` y `b` a la vez, suéltalos y pulsa `v`. Una mayúscula como `W` requiere `Mayús`. Los atajos con prefijo son personalizables en `[keymap]` ([Configuración](https://github.com/poimEngine/poimen/wiki/Configuracion)).
+
+## 1. Modos de foco
 
 | Indicador | Qué recibe las teclas | Cómo cambiar |
 | --- | --- | --- |
-| `PTY` | El programa del panel | `Ctrl-\` pasa a navegación. |
-| `NAV` | La interfaz de Poimen | Enter sobre un panel vuelve al programa. |
-| `PREFIX` | Poimen espera una acción | Pulsa la tecla de la acción o repite el prefijo para enviarlo al programa. |
+| **`PTY`** | El programa del panel enfocado (`Ctrl-c` y `Esc` pasan intactos) | **`Ctrl-\`** pasa a `NAV` (para enviar `SIGQUIT` literal al programa usa `:send-sigquit`). |
+| **`PREFIX`** | Espera la siguiente tecla tras el prefijo (`Ctrl-b`) | Pulsa la tecla de acción, o repite `Ctrl-b` para enviar un `Ctrl-b` literal al programa. |
+| **`NAV`** | Explorador lateral **Workspaces**, atajos directos y acordes `<Space>` | `Enter`, `Esc` o `Tab` vuelven a `PTY`. |
+| **`CMD`** / **`FILTER`** | Barra inferior `:` o filtro en vivo `/` | `Enter` ejecuta/fija, `Esc` cancela (`Ctrl-u` borra texto en renombres). |
 
-## Moverse por el proyecto
+*(En una conexión directa con `poimen attach` o `poimen mesh terminal`, la tecla para desconectarse es **`Ctrl-]`**.)*
+
+## 2. Atajos con prefijo (`Ctrl-b` por defecto, en modo `PTY`)
 
 | Teclas | Acción |
 | --- | --- |
-| `Ctrl-b v` / `Ctrl-b s` | Dividir en columnas / filas. |
-| `Ctrl-b o` / `Ctrl-b z` | Pasar al siguiente panel / alternar el zoom. |
-| `Ctrl-b W` / `Ctrl-b t` | Crear un espacio / una pestaña. |
-| `Ctrl-b [` / `Ctrl-b ]` | Pestaña anterior / siguiente. |
-| `Ctrl-b 1` a `Ctrl-b 9` | Elegir pestaña por posición. |
-| `Ctrl-b e` / `Ctrl-b b` | Enfocar el explorador / mostrarlo u ocultarlo. |
-| `Ctrl-b n` / `Ctrl-b !` | Nueva sesión / siguiente agente que necesita atención. |
-| `Ctrl-b l` | Alternar el bloqueo de entrada al panel. |
-| `Ctrl-b :` / `Ctrl-b r` | Abrir la paleta / recargar la configuración. |
-| `Ctrl-b d` | Desconectar la interfaz y dejar los procesos vivos. |
-| `Ctrl-b x` | Solicitar la parada de la sesión activa. Guarda tu trabajo antes. |
+| `Ctrl-b v` / `Ctrl-b s` | Dividir verticalmente (columnas) / horizontalmente (filas) |
+| `Ctrl-b o` / `Ctrl-b z` | Siguiente panel / alternar zoom (`[ZOOM]`) |
+| `Ctrl-b n` | Nueva sesión / pestaña |
+| `Ctrl-b t` o `Ctrl-b c` | Nueva pestaña en el espacio activo |
+| `Ctrl-b W` | Nuevo espacio de trabajo |
+| `Ctrl-b [` / `Ctrl-b ]` (o `H` / `L`) | Pestaña anterior / siguiente |
+| `Ctrl-b 1` a `Ctrl-b 9` | Ir a la pestaña 1..9 |
+| `Ctrl-b j` / `Ctrl-b k` (o `↓` / `↑`) | Sesión siguiente / anterior |
+| `Ctrl-b e` / `Ctrl-b Tab` / `Ctrl-b ←` | Enfocar el explorador lateral (`NAV`) |
+| `Ctrl-b b` | Mostrar u ocultar la barra lateral |
+| `Ctrl-b !` | Saltar al siguiente agente que necesita atención (`blocked`/`done`) |
+| `Ctrl-b l` | Alternar candado de solo lectura `[RO]` / `[RW]` |
+| `Ctrl-b :` | Abrir la paleta de comandos `:` |
+| `Ctrl-b r` | Recargar `config.toml` e `init.lua` en caliente |
+| `Ctrl-b d` (o `Ctrl-b q`) | Desconectar la TUI dejando las sesiones vivas |
+| `Ctrl-b x` | Solicitar parada de la sesión activa |
+| `Ctrl-b Ctrl-b` | Enviar un `Ctrl-b` literal al programa del panel |
 
-En el explorador usa `j` y `k` para recorrer, `h` y `l` para plegar y desplegar, y `/` para filtrar. Si usaste `poimen attach`, la combinación para desconectarte es `Ctrl-]`.
+## 3. Navegación y acordes `<Space>` (modo `NAV`)
 
-## Trabajar con el explorador y las listas
+### Teclas directas en `NAV`
 
-- En `NAV`, `F2` o `Espacio r r` abre el nombre de la fila seleccionada. Usa `Ctrl-u` para vaciarlo, Enter para guardar o Esc para cancelar.
-- En una pestaña vacía, Enter o un clic abre la primera terminal. En un panel ya abierto, Enter pasa el teclado a ese panel.
-- Usa las flechas, `j` y `k` o la rueda para recorrer una lista larga. El indicador `17/24` significa que estás en la fila 17 de 24.
-- Mientras una vista está abierta sobre la terminal, los botones del fondo quedan inactivos. Usa Esc o `q` para cerrarla. La rueda sobre Agents desplaza su lista sin cambiar de sesión.
+| Teclas | Acción |
+| --- | --- |
+| `j` / `k` o `↓` / `↑` | Moverse por el árbol **Workspaces** (y filas remotas `@ID`) |
+| `h` / `←` y `l` / `→` | Plegar / desplegar o enfocar |
+| `Enter` | Entrar en el panel, abrir shell en pestaña vacía o abrir terminal remota |
+| `a` | Añadir hijo (pestaña en espacio, panel en pestaña, o split vertical) |
+| `F2` | Renombrar en línea el espacio, pestaña o panel seleccionado |
+| `/` | Filtrar el árbol en vivo por nombre, agente o ID |
+| `:` | Abrir la paleta de comandos |
+| `t` / `W` | Nueva pestaña / nuevo espacio |
+| `H` / `[` y `L` / `]` y `1`..`9` | Cambiar de pestaña |
+| `!` | Saltar al siguiente agente que requiere atención |
+| **`R`** / **`S`** / **`G`** / **`T`** | Abrir modal **Roles** / **Skills** / **Git Diff** / **Tasks** |
+| **`M`** / **`P`** / **`C`** / **`?`** | Abrir **Hosts (Mesh)** / **Patterns** / **Chat ACP** / **Ayuda** |
+| `q` o `d` | Desconectar la TUI |
 
-## Abrir una vista
+### Acordes `<Space>` estilo LazyVim (en `NAV`)
 
-En `NAV` pulsa la letra de la tabla o `:` para abrir la paleta. En `PTY` usa `Ctrl-b :`. Escribe la orden sin repetir los dos puntos y pulsa Enter.
+| Secuencia | Acción |
+| --- | --- |
+| `Space e` | Mostrar / ocultar barra lateral |
+| `Space r r` | Renombrar la fila seleccionada en el explorador |
+| `Space r l` / `Space r s` / `Space r n` | Modal **Roles** / prellenar `:spawn ` / prellenar `:role new ` |
+| `Space s l` / `Space s n` / `Space s a` | Modal **Skills** / prellenar `:skill new ` / prellenar `:skill add ` |
+| `Space g d` o `Space g s` | Abrir **Git Changes / Diff** |
+| `Space l` / `Space m` / `Space p` | Abrir **Tasks** / **Hosts** / **Patterns** |
+| `Space w v` / `Space w s` / `Space w w` / `Space w z` | Split vertical / horizontal / siguiente panel / zoom |
+| `Space w n` / `Space w q` | Nuevo espacio / detener sesión activa |
+| `Space t n` / `Space t l` / `Space t h` | Nueva pestaña / siguiente / anterior |
+| `Space a n` / `Space a l` | Siguiente agente bloqueado / alternar `[RO]` |
+| `Space c r` | Recargar configuración |
 
-| En NAV | Orden | Vista |
+## 4. Vistas modales y atajos internos
+
+En todos los modales estándar: `j`/`k` o flechas o rueda desplazan, `Esc` o `q` cierran, y `R`/`S`/`G`/`T`/`M`/`P`/`?` cambian directamente a otro modal.
+
+| Vista | Cómo abrir | Acciones internas |
 | --- | --- | --- |
-| `T` | `:tasks` | [Procesos y memoria](https://github.com/poimEngine/poimen/wiki/Tareas) |
-| `G` | `:diff` | [Revisar cambios en Git](https://github.com/poimEngine/poimen/wiki/Git) |
-| `R` | `:role list` | [Roles y permisos](https://github.com/poimEngine/poimen/wiki/Roles) |
-| `S` | `:skill list` | [Crear y asignar skills](https://github.com/poimEngine/poimen/wiki/Skills) |
-| `P` | `:patterns` | [Lanzar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones) |
-| | `:work` | [Ver resultados y responder a un agente](https://github.com/poimEngine/poimen/wiki/Trabajo) |
-| `M` | `:hosts` | [Acceso por SSH](https://github.com/poimEngine/poimen/wiki/Equipos-remotos) |
+| **Roles** | `R` · `:roles` | `Enter` lanza el rol seleccionado en una pestaña nueva |
+| **Skills** | `S` · `:skills` | `Espacio` / `Enter` activa o desactiva el estado `[global]` (no en skills de proyecto) |
+| **Git Changes** | `G` · `:diff` | `s` stage · `u` unstage · `r` refrescar · `c` abrir `:commit ` |
+| **Tasks (RAM)** | `T` · `:tasks` | `Enter` enfocar sesión · `r` refrescar memoria · `x` parar sesión |
+| **Hosts (SSH + Mesh)** | `M` · `:hosts` | `Enter` conectar por SSH a máquina estática · `m` mostrar/ocultar equipos mesh en sidebar · `a`→`y` aprobar petición `WAITING TO JOIN` · `d` denegar |
+| **Plugins** | `:plugins` | `e` / `Enter` revisar permisos (`y` aprueba, `n` cancela) · `r` recargar · `d` desactivar |
+| **Patterns** | `P` · `:patterns` | `Enter` lanza el patrón clásico seleccionado |
+| **Catalog** | `:catalog ...` | `j`/`k` leer propuesta · `y` confirmar recibo y guardar · `Esc`/`q` cancelar |
+| **Work (Flujos)** | `:work [w1]` | `a`/`Enter` en `?` responder pregunta · `Enter` en resultado leer detalle · `x`→`y` cancelar · `r`→`y` reanudar |
+| **Remote Terminal** | `:remote ...` o sidebar | `Ctrl-\` salir dejando la terminal remota viva (`Esc` mientras conecta). En modo `WRITE` envía teclas; en `WATCH` solo observa |
+| **Chat ACP** | `C` · `:chat [w1]` | Pantalla completa: lista (`n` nuevo, `Enter` abrir), lectura (`i` escribir, `a` permiso/pregunta, `Q` cola, `Enter` plegar herramienta), escritura (`Enter` enviar, `Alt+Enter`/`Ctrl-J` nueva línea, `Ctrl-T` steer), permiso (`1`–`9`/`Tab`/`x`/`Enter`), `Ctrl-C` parar turno, `Ctrl-\` volver a `NAV` |
 
-Para consultar la ayuda usa `:help`. [Cambiar el prefijo y los atajos](https://github.com/poimEngine/poimen/wiki/Configuracion)
+## 5. Paleta de comandos (`:`)
+
+Abre con `Ctrl-b :` desde `PTY` o `:` desde `NAV`:
+
+- **Topología y paneles:** `:ws new` · `:tabnew` · `:tab next|prev` · `:vs` / `:sp` · `:zoom` · `:rename [ws|tab|pane] [nombre]` · `:stop` · `:neotree` / `:sidebar`
+- **Agentes, roles y skills:** `:spawn <rol> [--skill S|--no-skill S] [tarea]` · `:agent <nombre> [cmd]` · `:role list` · `:role new <nombre> [vendor] [skills...]` · `:role add-skill <rol> <skill>` · `:skill list` · `:skill new <nombre> [desc]` · `:skill add <skill> <rol>` · `:skill global <skill>` · `:nb`
+- **Patrones, catálogo y trabajo:** `:patterns` · `:pattern run <nombre> [tarea]` · `:catalog <subcomando...>` · `:work [w1]` · `:work submit <doc|@plantilla> <rev> <objetivo>`
+- **Chat, Git, red y sistema:** `:chat [w1]` · `:diff` · `:commit <mensaje>` · `:tasks` · `:hosts` · `:remote <prefijo-id> <sesión> [write]` · `:plugins` · `:ro` / `:rw` · `:send-sigquit` · `:reload` · `:q` / `:detach` · `:help`
+
+## 6. Uso con ratón (`tui.mouse = true`)
+
+- **Clic:** enfoca paneles, selecciona pestañas o filas del árbol/Agents, abre botones `[+Tab]`, `[+WS]`, `[Roles]`, `[Skills]`, `[Diff]`, `[Tasks]`, `[Hosts]`, `[Patterns]`, `[?]`, alterna `PTY`/`NAV`, `[RO]`/`[RW]`, `[ZOOM]`, cierra con `[×]` o acciona la barra inferior.
+- **Rueda:** desplaza el árbol, la lista **Agents** independientemente, modales y el historial del chat.
+- **Programas internos:** si `vim`, `nvim` o `htop` activan captura de ratón, Poimen les reenvía clics y rueda en coordenadas locales del panel. Mantén `Shift` al arrastrar para copiar con tu terminal.
+
+---
+
+**Siguientes pasos** · [Configuración (TOML y Lua)](https://github.com/poimEngine/poimen/wiki/Configuracion) · [Referencia completa de la CLI](https://github.com/poimEngine/poimen/wiki/Comandos) · [Conversaciones ACP](https://github.com/poimEngine/poimen/wiki/Conversaciones-y-hilos)

@@ -1,36 +1,55 @@
 # Revisar cambios en Git
 
-La vista **Git Changes** permite revisar los archivos de tus sesiones y preparar un commit local desde Poimen. Necesitas Git y un proyecto con repositorio.
+Poimen incluye un servicio Git integrado en el daemon y la vista **Git Changes** en la TUI para inspeccionar cambios de todos los worktrees del repositorio, preparar archivos y realizar commits locales sin abandonar la interfaz. Para subir ramas y crear Pull Requests en GitHub, consulta [Pull requests (`poimen pr`)](https://github.com/poimEngine/poimen/wiki/Pull-requests).
 
-## Buscar un archivo
+## Abrir la vista Git Changes
 
-Pulsa `Ctrl-b :`, escribe `diff` y confirma con Enter. En navegación también puedes usar `G`. La vista agrupa los archivos por repositorio y árbol de trabajo (*worktree*). Si un agente trabaja en su propio árbol, selecciona ese grupo antes de continuar.
+En la TUI puedes abrirla de cualquiera de estas formas:
+- En `NAV`: pulsa **`G`** o **`Espacio g d`** / **`Espacio g s`**.
+- Desde la paleta (`Ctrl-b :`): escribe `:diff`, `:changes`, `:git` o `:gs`.
+- Con el ratón: haz clic en **`[Diff]`** en la barra superior.
 
-| Indicador | Qué significa |
+La vista agrupa los archivos por **repositorio y worktree**. Si lanzaste un agente en su propio worktree (`_worktrees/poimen-...`), verás su árbol separado para revisar sus cambios de forma independiente.
+
+## Leer el estado y los diffs
+
+| Indicador | Significado |
 | --- | --- |
-| `Untracked` o `U` | Git todavía no sigue el archivo. |
-| `Unstaged` | Hay cambios sin preparar. |
-| `Staged` | Los cambios están preparados para el siguiente commit. |
-| `!` | El archivo tiene un conflicto pendiente. |
+| `Untracked` / `U` | Archivo nuevo sin seguimiento en Git |
+| `Unstaged` | Modificaciones en el árbol de trabajo sin añadir al índice |
+| `Staged` | Cambios listos para el siguiente commit |
+| `!` | Conflicto de fusión pendiente |
 
-Usa `j` y `k` o la rueda para cambiar de fila. Un nombre como `informe -> versión final` se trata como una sola ruta. Poimen representa los saltos de línea en el nombre con `\n`.
+- Muévete por las filas con `j` / `k`, las flechas o la rueda del ratón (o haz clic en cualquier archivo para ver su diff unificado con colores ANSI).
+- Los nombres con espacios, acentos o ` -> ` se tratan como rutas literales; los saltos de línea se representan como `\n`.
+- Para archivos sin seguimiento, Poimen analiza los primeros 4 KiB para detectar binarios y solo abre archivos regulares dentro del worktree (sin seguir enlaces simbólicos ni mostrar archivos ignorados por `.gitignore`).
 
-## Si aparece un aviso
+## Avisos y límites de la vista previa
 
-| Aviso | Qué hacer |
+| Aviso | Qué significa y qué hacer |
 | --- | --- |
-| `[partial]` en el grupo | Ejecuta `git status --short --untracked-files=all` en ese árbol. La vista admite hasta 4096 filas o 1 MiB de salida de Git por árbol. |
-| `[preview truncated]` en el contenido | Para revisar cambios completos usa `git diff` o `git diff --cached`. Para un archivo nuevo, ábrelo en el editor. Poimen toma hasta 64 KiB y muestra hasta 180 líneas de archivos nuevos o 200 de un diff. |
-| `Binary file` | Revisa el archivo con la aplicación que corresponda a su formato. |
-| `cannot read` | Comprueba los permisos y el tipo de archivo. La vista de archivos nuevos solo lee archivos regulares y evita seguir enlaces simbólicos. |
+| `[partial]` en el grupo | El worktree superó el límite de 4.096 entradas o 1 MiB de salida de Git. Ejecuta `git status --short --untracked-files=all` en ese árbol para ver la lista completa. |
+| `[preview truncated]` | La vista previa toma hasta **64 KiB** y muestra hasta **180 líneas** de archivos nuevos o **200 líneas** de un diff. Usa `git diff` o `git diff --cached` antes de confirmar cambios grandes. **Atención:** pulsar `s` prepara el archivo completo aunque la vista esté recortada. |
+| `Binary file` | Archivo binario; revísalo con su herramienta correspondiente. |
+| `cannot read` | Error de permisos o archivo no regular / enlace simbólico. |
 
-## Guardar un commit
+## Preparar archivos y hacer commit
 
-1. Selecciona un archivo y revisa las líneas añadidas y retiradas.
-2. Pulsa `s` para preparar **el archivo completo**, incluso cuando solo ves una parte. Usa `u` para retirarlo del área de preparación conservando las modificaciones locales. Funciona también antes del primer commit.
-3. Pulsa `r` para actualizar la vista. Revisa todos los archivos de `Staged` en el árbol elegido.
-4. Pulsa `c` para abrir la orden `:commit`. Escribe el mensaje y confirma con Enter.
+1. Selecciona el archivo en el worktree correcto y revisa sus líneas añadidas y retiradas.
+2. Pulsa **`s`** para añadir (**stage**) el archivo completo al índice, o **`u`** para retirarlo (**unstage**) conservando tus cambios locales (funciona incluso antes del primer commit).
+3. Pulsa **`r`** para refrescar el estado y verificar todo lo que está en `Staged`.
+4. Pulsa **`c`** para abrir la orden `:commit ` en la barra inferior, escribe el mensaje (hasta 16 KiB) y pulsa `Enter`.
 
-El commit queda en el repositorio local. Para verlo en la shell del mismo árbol de trabajo, ejecuta `git log -1 --oneline`.
+### Seguridad de concurrencia y commits asíncronos
 
-[Cómo trabajan los roles con Git](https://github.com/poimEngine/poimen/wiki/Roles) · [Teclas de la interfaz](https://github.com/poimEngine/poimen/wiki/Atajos)
+El daemon ejecuta Git en su propio proceso con varias garantías diseñadas para trabajar junto a agentes en paralelo:
+
+- **Control optimista por versión:** `s`, `u` y `:commit` comprueban la huella actual de `HEAD` y del índice. Si otro programa o agente modificó el índice entre que miraste y actuaste, Poimen devuelve conflicto, no toca nada y refresca la vista para que revises de nuevo.
+- **Commits asíncronos con hooks:** mientras se ejecutan los hooks de Git o la firma GPG/SSH, verás `committing...` y puedes seguir usando la TUI (o incluso desconectarte). El commit continúa en el daemon con un límite máximo de **10 minutos**. Si falla, se muestra la salida de Git y el índice permanece intacto.
+- **Si aparece `outcome unknown, check git log`:** el commit se interrumpió (por ejemplo por un reinicio del daemon) y podría haberse creado. Ejecuta `git log -1 --oneline` antes de repetirlo.
+- **Entorno controlado para hooks y firma:** solo se reenvían desde tu terminal `PATH`, `GPG_TTY`, `SSH_AUTH_SOCK` y el nombre/correo de autor y committer.
+- **Solo el operador puede escribir:** los agentes dentro de paneles gestionados pueden consultar su propio worktree vía SDK (`git_open`/`status`/`diff`), pero las operaciones de escritura (`stage`, `unstage`, `commit`) están reservadas al operador.
+
+---
+
+**Siguientes pasos** · [Pull requests (`poimen pr`)](https://github.com/poimEngine/poimen/wiki/Pull-requests) · [Roles y worktrees](https://github.com/poimEngine/poimen/wiki/Roles#trabajar-en-un-worktree-git-aislado) · [Atajos de teclado](https://github.com/poimEngine/poimen/wiki/Atajos)

@@ -1,10 +1,10 @@
-# Iniciar un agente
+# Agentes en terminal (`spawn`)
 
-Un agente es un programa que trabaja en su propio panel. Poimen lo inicia, identifica la sesión y te permite volver a ella. Para usar un modelo, instala primero la CLI de su proveedor e inicia sesión en ella.
+Además de las [conversaciones ACP (`:chat`)](https://github.com/poimEngine/poimen/wiki/Conversaciones-y-hilos), Poimen permite ejecutar **agentes de código dentro de paneles de terminal reales**, cada uno con su rol, sus skills, su propia copia de trabajo Git (*worktree*), presencia en el panel **Agents** y acceso al buzón de coordinación y a MCP.
 
-## Abrir dos agentes sin cuenta de IA
+## 1. Probar dos agentes en paralelo sin cuenta de IA
 
-Abre `poimen tui` y, desde una segunda terminal de la misma cuenta, ejecuta estas órdenes en la carpeta del proyecto. Usa nombres libres.
+El ejecutable de Poimen incluye un **simulador offline** (`--vendor simulator`) para ensayar todo el flujo sin red ni cuota de modelos. Con `poimen tui` abierto, ejecuta en otra terminal desde la carpeta de tu proyecto:
 
 ```bash
 poimen spawn tester --name pruebas --vendor simulator --no-worktree "Revisar el alcance"
@@ -12,11 +12,11 @@ poimen spawn coder --name desarrollo --vendor simulator --no-worktree "Preparar 
 poimen agent list
 ```
 
-El simulador viene en el binario de Poimen. En el panel de `desarrollo` verás su objetivo, el compañero `pruebas` y por qué recibió cada skill. Escribe `whoami` dentro de ese panel para actualizar la lista de compañeros y `exit` para salir. El simulador muestra la tarea sin ejecutarla.
+En la TUI verás aparecer ambos agentes en el panel **Agents** y en sus propias pestañas. Entra al panel de `desarrollo`: verás su objetivo, que detectó a su compañero `pruebas` y las skills que recibió. Escribe `whoami` para actualizar la lista de compañeros o `exit` para terminar.
 
-## Elegir un proveedor y un rol
+## 2. Lanzar un agente real por rol
 
-Desde la carpeta del proyecto consulta los proveedores detectados y las instrucciones del rol que quieras usar.
+Primero comprueba los proveedores detectados y el rol que vas a usar:
 
 ```bash
 poimen vendor list
@@ -24,36 +24,71 @@ poimen role list
 poimen role show reviewer
 ```
 
-El campo `available` indica que el programa está disponible. `capabilities` muestra las funciones que Poimen ha conectado. Comprueba también que tu cuenta funciona en ese proveedor. El rol puede indicar alternativas, permisos y si utiliza un árbol de trabajo Git propio.
-
-## Pedir una revisión
-
-Con Poimen abierto, pulsa `Ctrl-b :` y escribe `spawn reviewer Revisa los cambios locales y resume los riesgos`. También puedes iniciar el agente desde una shell conectada al mismo daemon.
+Luego lanza el rol desde la **TUI** (`Ctrl-b :` y escribe `spawn reviewer Revisa los cambios locales y resume los riesgos`, o pulsa `R` en `NAV` y `Enter` sobre el rol) o desde la **CLI**:
 
 ```bash
 poimen spawn reviewer "Revisa los cambios locales y resume los riesgos"
 ```
 
-Elige una de las dos formas para evitar lanzar el encargo dos veces. El proveedor puede consumir cuota. Revisa las instrucciones del proyecto y las acciones que autorices.
+### Opciones útiles de `poimen spawn`
 
-## Consultar las instrucciones
+| Opción | Qué hace |
+| --- | --- |
+| `--name NOMBRE` | Asigna un nombre legible único dentro del espacio (ej. `dev-api`) |
+| `--vendor PROVEEDOR` / `--model MODELO` | Sobrescribe el proveedor o modelo del rol |
+| `--skill NOMBRE` / `--no-skill NOMBRE` | Añade o excluye skills solo para esta sesión (colócalos antes de la tarea) |
+| `--workspace w1` / `--cwd RUTA` | Espacio o directorio de trabajo destino |
+| `--no-worktree` | Trabaja en la carpeta original en lugar de crear un worktree Git separado |
+| `--command CMD` / `--shell-fallback` | Ejecuta un comando explícito o una shell de reserva (recibe los archivos de skills sin pegado automático) |
+| `--no-prompt-paste` | Inicia el agente sin pegar automáticamente el texto de la tarea |
 
-`poimen spawn` devuelve `delivery` con el rol, el adaptador y las skills. Un programa lanzado en ese panel puede ejecutar `poimen agent whoami` para ver su identidad, las instrucciones asignadas y los compañeros del espacio. El contenido privado está en `$POIMEN_SKILLS_DIR`. Evita poner secretos en los encargos.
+> **Proveedores ACP:** si el proveedor tiene `acp_mode`, `poimen spawn` lo rechaza porque los proveedores ACP se usan desde `:chat` y `poimen thread`.
 
-El simulador y la CLI `claude` admiten la entrega de instrucciones por archivo. Para usar Claude necesitas una versión con `--append-system-prompt-file`. El programa recibe una guía y, al asignarle una tarea, la indicación de leer `TASK.json`. Comprueba en el panel cómo responde. Los demás programas tienen acceso a los archivos y pueden recibir la tarea por pegado. Una shell de reserva o un comando explícito se abre sin pegado automático.
+## 3. Qué recibe el agente (`$POIMEN_SKILLS_DIR` y `delivery.json`)
 
-Cuando Poimen pega una instrucción en una terminal, conserva el texto, los saltos de línea y las tabulaciones. Elimina los demás caracteres de control. Si copiaste texto con colores desde otra terminal, revisa la instrucción antes de enviarla.
+Al lanzar un rol, Poimen crea un directorio privado (`0700`/`0600`) en `$POIMEN_SKILLS_DIR` con:
 
-## Coordinar a otros agentes
+- `INSTRUCTIONS.md`: guía de confianza del sistema (incluyendo `poimen-comms` si está activa).
+- `TASK.json`: instrucciones del rol y objetivo de la tarea separados como datos.
+- `delivery.json`: registro exacto del adaptador, capacidades y cada skill entregada con su origen, motivos (`global`, `role`, `agent`, `language`) y huella **SHA-256**.
+- `INDEX.md` y `<skill>/SKILL.md`: todas las skills resueltas para esa sesión.
 
-Desde el panel de un agente, `poimen agent coord identity` indica si puede solicitar hijos. Consulta [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion) para asignar una tarea y recibir una respuesta por clave. Con `poimen agent coord expect` puedes pedir una [entrega verificada](https://github.com/poimEngine/poimen/wiki/Coordinacion#verificar-un-resultado).
+El propio agente (o una shell dentro de su panel) puede consultar todo esto en una sola orden:
 
-## Seguir el trabajo
+```bash
+poimen agent whoami
+```
 
-Para un flujo gestionado, abre `:work` y selecciona la pregunta con `j` o `k`. Pulsa `a` para escribir la respuesta. Puedes [continuar por CLI o volver a entrar en la TUI](https://github.com/poimEngine/poimen/wiki/Trabajo) desde otra sesión del mismo equipo.
+### Cómo se entregan las instrucciones según el adaptador
+- **`simulator` y `claude`:** cargan el archivo de instrucciones nativamente (`--instructions` / `--append-system-prompt-file`). Para Claude necesitas una versión con `--append-system-prompt-file`.
+- **`generic` (`codex`, `gemini` / `agy`, comandos propios):** conservan todos los archivos en `$POIMEN_SKILLS_DIR` y reciben el objetivo por pegado seguro (se conservan texto, saltos de línea y tabulaciones, eliminando otros caracteres de control).
 
-Puedes [poner una etiqueta al panel](https://github.com/poimEngine/poimen/wiki/Espacios-y-paneles) para reconocer la tarea. Agents y el explorador mostrarán esa etiqueta. Para enviar mensajes usa siempre el nombre que figura en `poimen agent list`.
+Evita incluir secretos en el texto de la tarea, ya que aparece en `TASK.json` y en la salida de lanzamiento.
 
-El panel **Agents** agrupa las sesiones que necesitan atención. Pulsa `Ctrl-b !` para saltar a la siguiente o usa `poimen agent list` desde otra terminal. Si el agente pide autorización, revisa su panel antes de responder.
+## 4. Interactuar, vigilar y automatizar agentes desde la CLI
 
-[Elegir un rol](https://github.com/poimEngine/poimen/wiki/Roles) · [Personalizar instrucciones](https://github.com/poimEngine/poimen/wiki/Skills) · [Pedir trabajo a otro agente](https://github.com/poimEngine/poimen/wiki/Mensajes)
+Además de interactuar directamente en la TUI, puedes enviar órdenes, esperar salida y controlar el estado desde scripts:
+
+```bash
+# Enviar un prompt mediante bracketed paste atómico y esperar respuesta
+# (si el agente está esperando una aprobación en pantalla, rechaza con `agent_blocked`)
+poimen agent prompt desarrollo "Ejecuta los tests unitarios" --wait --until "DONE" --timeout-ms 30000 --stall-ms 5000
+
+# Esperar una señal o leer las últimas líneas del panel
+poimen agent wait desarrollo --until "DONE" --timeout-ms 30000
+poimen agent read desarrollo --mode recent --lines 60
+
+# Registrar una shell o proceso propio como agente del espacio
+poimen agent start --name ayudante --workspace w1 -- /bin/sh
+```
+
+## 5. Seguir la actividad desde la TUI
+
+- **Panel Agents (barra lateral inferior):** ordena automáticamente a los agentes por urgencia: `!` bloqueado/esperando permiso → `●` trabajando → `○` en reposo → `✓` terminado → `✗` cerrado.
+- **Saltar al siguiente que necesita atención:** pulsa **`Ctrl-b !`** (o `!` en `NAV`, o haz clic en la insignia **`!N`** de la barra superior).
+- **Candado `[RO]`:** los roles de solo lectura (`reviewer`, `auditor`, `researcher`, `architect`) arrancan bloqueados para evitar pulsaciones accidentales. Pulsa **`Ctrl-b l`** para alternar a `[RW]` cuando quieras intervenir.
+- **Etiquetas de panel:** puedes [renombrar el panel](https://github.com/poimEngine/poimen/wiki/Espacios-y-paneles#renombrar-espacios-pesta%C3%B1as-y-paneles) con `F2` para distinguir tareas; los mensajes del buzón siguen dirigiéndose al `@nombre` de `poimen agent list`.
+
+---
+
+**Siguientes pasos** · [Roles y permisos](https://github.com/poimEngine/poimen/wiki/Roles) · [Skills e instrucciones](https://github.com/poimEngine/poimen/wiki/Skills) · [Mensajes y esperas](https://github.com/poimEngine/poimen/wiki/Mensajes) · [Coordinación por CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion)

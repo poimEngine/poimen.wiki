@@ -1,79 +1,101 @@
-# Desconectar y volver
+# Sesiones persistentes
 
-Una sesión es un programa conectado a su terminal. El daemon local conoce las sesiones del usuario y cada una tiene un proceso propio, llamado *holder*, que conserva la terminal y su pantalla.
+En Poimen, una **sesión** (`s1`, `s2`, …) es un proceso hijo conectado a su terminal mediante un proceso dedicado llamado **`holder`**. Como el `holder` es independiente de la TUI y del daemon, tus programas siguen ejecutándose y conservando su pantalla VT aunque te desconectes, cierres la ventana de terminal o reinicies el daemon.
+
+## Acciones esenciales
 
 | Lo que necesitas | Acción |
 | --- | --- |
-| Salir de la interfaz y dejar los procesos vivos | `Ctrl-b d` |
-| Volver a los paneles | `poimen tui` |
-| Enumerar las sesiones | `poimen list` |
-| Ver el estado, el panel y el PID | `poimen inspect s1` |
-| Entrar directamente en una sesión | `poimen attach s1` |
-| Salir de `attach` y mantener el programa | `Ctrl-]` |
-| Terminar una sesión y sus procesos asociados | `poimen stop s1` |
+| Salir de la TUI dejando las sesiones vivas | `Ctrl-b d` (o `q` en `NAV`) |
+| Volver a todos los paneles en la TUI | `poimen tui` |
+| Listar todas las sesiones del usuario | `poimen list` |
+| Ver estado, topología, PID, memoria e historial | `poimen inspect s1` |
+| Conectarte en crudo a una sesión desde la CLI | `poimen attach s1` |
+| Salir de `poimen attach` dejando la sesión viva | `Ctrl-]` |
+| Detener una sesión y limpiar sus procesos hijos | `poimen stop s1` (o `Ctrl-b x` en TUI) |
 
-Sustituye `s1` por el ID de tu sesión. Guarda los cambios antes de detenerla. Si sigue en `stopping` o ves `cleanup incomplete`, consulta [cómo resolver un cierre incompleto](https://github.com/poimEngine/poimen/wiki/Tareas#resolver-un-cierre-incompleto).
+Sustituye `s1` por el ID de tu sesión. `poimen list` reúne automáticamente todas las páginas con el último estado confirmado y refresca en segundo plano; `poimen inspect s1` consulta directamente al `holder` de esa sesión.
 
-`poimen list` reúne todas las páginas de sesiones, muestra el último estado confirmado y solicita una actualización en segundo plano. Si necesitas comprobar una terminal concreta, usa `poimen inspect s1`. Una espera al consultar esa terminal puede retrasar su respuesta. Las demás sesiones siguen disponibles.
+## Ciclo de vida de una sesión
 
-## Trabajar solo con la CLI
-
-Si aún no hay un daemon, ejecuta `poimen daemon` en una terminal y déjala abierta. En otra terminal del mismo usuario inicia una shell en el directorio actual.
-
-```bash
-poimen start --cwd "$PWD" -- /bin/sh
-poimen list
+```mermaid
+stateDiagram-v2
+    [*] --> starting
+    starting --> running
+    starting --> failed
+    running --> stopping
+    running --> exited : El programa terminó por sí mismo
+    running --> failed : Se perdió el holder
+    stopping --> exited
+    stopping --> terminated : Detenido por Poimen
+    stopping --> failed
 ```
 
-La respuesta de `start` muestra el ID de sesión y su panel. Usa ese ID para conectarte. Si ya abriste la TUI en esta máquina, puedes aprovechar el daemon existente.
+- **`exited`:** el programa acabó por sí solo (este es el evento `session.exited` que pueden observar los [plugins](https://github.com/poimEngine/poimen/wiki/Plugins)).
+- **`terminated`:** detuviste la sesión desde Poimen (`poimen stop`, `Ctrl-b x` o `x` en Tasks).
+- **`stopping`:** se ha solicitado el cierre y Poimen está confirmando la limpieza del árbol de procesos. Si aparece `cleanup incomplete`, consulta [Resolver un cierre incompleto](https://github.com/poimEngine/poimen/wiki/Tareas#2-resolver-un-cierre-incompleto).
+- **`failed`:** falló el arranque o el `holder` desapareció sin confirmar salida.
 
-Para comprobar si la sesión sigue viva al salir, pulsa `Ctrl-]` en `poimen attach s1` y ejecuta `poimen inspect s1`. Si aparece `state: running` con `attached_clients: 0`, el programa sigue en marcha sin clientes conectados. También puedes volver con `poimen attach s1` si se cerró la ventana del cliente.
+## Trabajar solo desde la CLI
 
-Si gestionas varias instancias, elige la del daemon antes de indicar el programa. Por ejemplo, `poimen --runtime-dir "$XDG_RUNTIME_DIR/poimen" start -- /bin/sh` utiliza el directorio habitual de Linux cuando `XDG_RUNTIME_DIR` está definido. Puedes sustituirlo por el que usa tu daemon.
+Si aún no has abierto `poimen tui`, arranca el daemon manualmente en una terminal (o en segundo plano) y crea sesiones desde otra:
 
-El separador `--` marca dónde empieza el programa. Si lo omites, las opciones de Poimen terminan al encontrar el nombre del ejecutable. En `poimen start mi-programa --runtime-dir ./datos`, el argumento `--runtime-dir ./datos` llega a `mi-programa`.
+```bash
+poimen daemon &
+poimen start --cwd "$PWD" -- /bin/sh
+poimen list
+poimen inspect s1
+poimen attach s1
+```
 
-## Abrir una sola terminal desde un script
+Puedes ubicar la sesión en un espacio o pestaña concreta con `--workspace w1` o `--tab w1:t2`.
 
-Elige una clave para el trabajo y úsala desde el primer intento. Este ejemplo abre una shell para revisar el cambio 42.
+### Reglas de argumentos y `--runtime-dir`
+
+- Para usar otra instancia del daemon, pasa `--runtime-dir RUTA` antes del programa: `poimen --runtime-dir "$XDG_RUNTIME_DIR/poimen" start -- /bin/sh`.
+- El separador `--` indica dónde empieza el comando a ejecutar. Incluso si omites `--`, Poimen deja de interpretar opciones en cuanto encuentra el nombre del ejecutable (en `poimen start mi-app --runtime-dir ./datos`, `--runtime-dir ./datos` llega íntegro a `mi-app`).
+
+## Arranque idempotente desde scripts (`--request-id`)
+
+Si un script crea una sesión y se corta la conexión antes de recibir la respuesta, usa `--request-id` con una clave estable desde el primer intento:
 
 ```bash
 poimen start --request-id revision-42 -- /bin/sh
 ```
 
-Si se pierde la respuesta, comprueba que el daemon esté activo y repite **el mismo comando con la misma clave**. Si la sesión sigue activa, recibirás su ID y su estado. Puedes seguir por CLI con `poimen attach s1` o entrar desde la TUI con `Ctrl-\`, `T` y Enter sobre la fila de esa sesión.
+Si pierdes la respuesta, comprueba que el daemon esté activo y **repite exactamente el mismo comando con la misma clave**:
 
-- Si ves `starting` o `AmbiguousRecovery`, consulta `poimen list` y `poimen inspect s1` con el ID que corresponda. Poimen espera a identificar el proceso y mantiene su reserva de memoria. Comprueba el resultado del trabajo antes de probar otra clave.
-- Si ves `IdempotencyConflict`, revisa el programa, los argumentos, el directorio y el destino del primer intento. Usa otra clave solo cuando quieras abrir otra sesión.
-- Sin `--request-id`, cada llamada a `start` pide una terminal nueva. Si ya la abriste, vuelve a ella mediante su ID.
+| Respuesta | Qué significa y qué hacer |
+| --- | --- |
+| ID de sesión + `running` | La sesión existe; reutilízala con `poimen attach` o desde `:tasks` en la TUI. |
+| `starting` o `AmbiguousRecovery` | El daemon está verificando la identidad del `holder` y conserva su reserva de memoria. Consulta `poimen list` e `inspect` antes de crear otro intento. |
+| `IdempotencyConflict` | Cambiaste el comando, argumentos, directorio o destino respecto al primer intento con esa clave. Usa otra clave solo si quieres abrir una sesión distinta. |
+| `ResourceCapacity` | No había memoria disponible durante la ventana de espera (750 ms) y no se lanzó el proceso. Libera capacidad y reintenta. |
 
-## Volver a una terminal con historial guardado
+Sin `--request-id`, cada llamada a `poimen start` crea una terminal nueva independiente.
 
-Selecciona el panel en la TUI o ejecuta `poimen attach s1`. En la edición con LowMem puedes volver desde una ventana de otro ancho. Poimen recupera primero las líneas guardadas y después adapta la terminal a las nuevas columnas.
+## Reconexión, límites de pantalla y clientes lentos
 
-Desde otra terminal ejecuta `poimen inspect s1`. Sustituye `s1` por tu sesión.
+- **Tamaño máximo de pantalla:** hasta **256 filas**, **512 columnas** y **32.768 celdas**. Una pantalla con demasiados estilos puede degradarse a texto plano; si recibes `FrameTooLarge`, reduce el tamaño de la ventana o del panel y vuelve a entrar.
+- **Lector lento:** si un programa imprime más rápido de lo que el cliente lee y llena la cola de salida (512 KiB), Poimen desconecta ese lector **sin detener la sesión**. La TUI reintenta reconectar el panel automáticamente; en la CLI comprueba `poimen inspect s1` y vuelve con `poimen attach s1` (reproduce hasta 64 KiB de salida reciente; guarda la salida en un archivo si necesitas un registro completo).
+- **Programa que deja de leer entrada:** la cola de entrada reserva 1 MiB. Si al pegar aparece `resource_capacity`, espera a que la aplicación consuma datos y comprueba qué recibió antes de enviar el resto.
+- **Confirmar que sigues en el mismo proceso:** compara `child_pid` en `poimen inspect s1`.
+
+## Historial guardado en disco (LowMem)
+
+En instalaciones con la política LowMem, Poimen puede volcar a disco el historial antiguo (`.spill`) de terminales inactivas sin clientes conectados y restaurarlo automáticamente al volver al panel (incluso si tu ventana ahora tiene otro ancho: recupera primero las líneas y después redimensiona).
+
+Comprueba el estado con `poimen inspect s1`:
 
 | Campo | Qué indica |
 | --- | --- |
-| `history_saved_lines` | Líneas asociadas a la copia en disco. Vuelve a cero al completar la recuperación. |
-| `history_disk_bytes` | Tamaño del historial guardado. Vuelve a cero al retirar la copia. |
-| `history_trimmed_lines` | Líneas que la terminal descartó al reducir el historial. |
-| `history_error` | La última operación falló. Deja abierta la sesión y [revisa el historial](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes). |
+| `history_lines` | Líneas antiguas en memoria |
+| `history_saved_lines` | Líneas en disco pendientes de restaurar (vuelve a `0` al completar la recuperación) |
+| `history_disk_bytes` | Bytes ocupados en disco (vuelve a `0` al retirar el archivo `.spill`) |
+| `history_trimmed_lines` | Líneas descartadas al compactar historial |
+| `history_rss_reclaimed_bytes` | Descenso de RSS observado tras la última operación (`unknown` si faltó medición) |
+| `history_error` | Error en el último guardado o recuperación; mantén abierta la sesión y revisa [Preguntas frecuentes](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes#qu%C3%A9-hago-si-aparece-history_error-en-poimen-inspect) |
 
-Si falla la lectura, se conserva el ancho anterior. Cuando se resuelva el problema vuelve al panel. Si las líneas ya se habían recuperado y solo falló la retirada del archivo, Poimen vuelve a intentar ese último paso sin duplicarlas.
+---
 
-## Si se interrumpe la conexión
-
-Si un programa imprime más rápido de lo que puede leer tu terminal, Poimen puede cerrar esa conexión. **La sesión puede seguir trabajando**. Antes de repetir una orden, mira qué llegó a ejecutar el programa.
-
-- En la TUI, deja abierto el panel. Poimen intenta volver a conectarlo y recuperar la pantalla. Si cerraste la interfaz, vuelve con `poimen tui`.
-- En la CLI, ejecuta `poimen inspect s1`. Si ves `state: running`, usa `poimen attach s1`. Al reconectar por CLI se reproducen hasta 64 KiB de salida reciente. Para conservar un registro completo, guarda también la salida en un archivo.
-- Si quieres confirmar que has vuelto al mismo proceso, compara `child_pid` con el valor anterior. Tras un reinicio del equipo, el buzón puede conservar mensajes aunque el programa ya haya terminado.
-
-## Si la terminal deja de responder
-
-Si al pegar texto aparece `resource_capacity`, espera a que el programa vuelva a leer. Comprueba qué parte recibió antes de enviar el resto. Si revocas un permiso de escritura, Poimen descarta la entrada pendiente de ese escritor. El programa todavía puede procesar los datos que ya recibió el sistema operativo.
-
-Una pantalla con muchos colores puede pasar a texto plano. Si al leerla aparece `FrameTooLarge`, reduce el tamaño de la ventana o del panel y vuelve a entrar.
-
-[Automatizar una sesión](https://github.com/poimEngine/poimen/wiki/Comandos) · [No encuentro mi panel](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)
+**Siguientes pasos** · [Procesos, memoria y validación](https://github.com/poimEngine/poimen/wiki/Tareas) · [Referencia completa de la CLI](https://github.com/poimEngine/poimen/wiki/Comandos) · [Archivos y directorios](https://github.com/poimEngine/poimen/wiki/Archivos)

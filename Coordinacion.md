@@ -1,21 +1,26 @@
-# Coordinar agentes desde la CLI o MCP
+# Coordinación por CLI y MCP
 
-Abre `poimen tui` y deja el daemon activo. El ejemplo usa tres paneles del mismo espacio.
-En otra terminal, con `poimen` en `PATH`, ejecuta las dos órdenes siguientes desde
-la carpeta del proyecto. Usa nombres libres.
+Para que un agente coordinador delegue subtareas, espere entregas por clave o verifique resultados con integridad SHA-256, Poimen expone un **contrato unificado de 14 operaciones** accesible por dos vías equivalentes:
+
+1. **CLI:** `poimen agent coord <op> ...` (JSON `{ok, data}`).
+2. **Servidor MCP local por stdio:** `poimen mcp` (usando `rmcp`), con las mismas 14 herramientas (`poimen_*`).
+
+En ambas vías, **el agente nunca puede falsificar su identidad ni su espacio**: el daemon deduce quién llama directamente de la sesión Unix autenticada del panel.
+
+## 1. Preparar un entorno de prueba (sin gastar cuota)
+
+Con `poimen tui` (o el daemon) activo, abre dos paneles en el mismo espacio desde una terminal externa:
 
 ```bash
 poimen spawn brain --vendor simulator --command /bin/sh --name guia --no-worktree
 poimen agent start --name revision -- /bin/sh
 ```
 
-El primer panel es una shell con el rol de coordinación y proveedor simulado.
-El segundo puede conversar y entregar resultados. Los hijos de la primera shell
-usan el simulador, sin consumir cuota de un modelo.
+`guia` tiene rol `brain` (`can_spawn = true`) con proveedor `simulator`, así que sus hijos usarán el simulador sin coste de API.
 
-## Asignar y recibir una tarea
+## 2. Entregar y esperar una respuesta por clave (`deliver` / `wait` / `read`)
 
-En el panel `guia` ejecuta lo siguiente.
+En el panel **`guia`**:
 
 ```bash
 poimen agent coord identity
@@ -23,8 +28,7 @@ poimen agent coord list
 poimen agent coord send --target revision --kind brief --payload "Confirma la revisión con la clave rev-41"
 ```
 
-En `revision` consulta el buzón. Cambia `m1` por el identificador de tu mensaje.
-Confirma su procesamiento y entrega la respuesta con la misma clave.
+En el panel **`revision`** (sustituye `m1` por el ID del mensaje):
 
 ```bash
 poimen agent coord inbox --unread
@@ -32,7 +36,7 @@ poimen agent coord ack --message-id m1
 poimen agent coord deliver --target guia --key rev-41 --payload "Revisión terminada"
 ```
 
-De vuelta en `guia` registra la espera y consulta el resultado.
+De vuelta en **`guia`**:
 
 ```bash
 poimen agent coord wait --target revision --key rev-41 --timeout-ms 2000
@@ -40,60 +44,69 @@ poimen agent coord read --target revision --key rev-41
 poimen agent coord waits
 ```
 
-La espera reconoce una entrega anterior. Si sigue `pending` al vencer el
-plazo, permanece registrada. Consulta `read` de nuevo o cancela con
-`poimen agent coord cancel --wait-id wait1` usando el ID real. El estado
-`resolved` acredita la recepción de una entrega de ese panel con esa clave.
-Comprueba el trabajo antes de aceptarlo. Elige otra clave para una revisión nueva.
+- `wait` (0 a 3.000 ms) reconoce entregas que **ya hayan llegado antes** de registrar la espera.
+- Si expira el tiempo, la espera sigue `pending`; vuelve a consultar con `read` o cancélala con `poimen agent coord cancel --wait-id <ID>`.
+- Una entrega ordinaria no sustituye a una revisión: elige una clave nueva para cada tarea.
 
-## Verificar un resultado
+## 3. Verificar un resultado con evidencia (`expect` y `submit`)
 
-Usa `expect` y `submit` cuando necesites comprobar quién produjo la respuesta, qué revisión declaró y en qué formato la entregó. Acordad una clave nueva, una revisión de entrada y un formato. En `guia` registra la espera.
+Cuando necesitas garantizar **quién** produjo la respuesta, qué **revisión de entrada** declaró, el **formato exacto** y su **huella SHA-256**, usa `expect` y `submit`:
+
+1. En **`guia`**, registra la expectativa:
+   ```bash
+   poimen agent coord expect \
+     --target revision \
+     --key informe-42 \
+     --input-revision r42 \
+     --format json
+   ```
+2. En **`revision`**, calcula el SHA-256 de los bytes UTF-8 exactos (sin salto de línea extra) y envía:
+   ```bash
+   contenido='{"pruebas":18,"fallos":0}'
+   huella=$(printf '%s' "$contenido" | sha256sum | cut -d' ' -f1)
+   poimen agent coord submit \
+     --target guia \
+     --key informe-42 \
+     --input-revision r42 \
+     --format json \
+     --sha256 "$huella" \
+     --payload "$contenido"
+   ```
+3. De vuelta en **`guia`**, lee la evidencia y acusa recibo (usando el `message_id` real):
+   ```bash
+   poimen agent coord read --target revision --key informe-42
+   poimen agent coord ack --message-id m3
+   ```
+
+### Formatos verificados admitidos (hasta 8.192 bytes UTF-8)
+
+| Formato | Regla de validación |
+| --- | --- |
+| `text` | Texto no vacío y sin bytes NUL |
+| `json` | Objeto JSON válido (`{ ... }`) |
+| `table/v1` | Objeto `{"reference":"base","unit":"ms","rows":[{"name":"inicio","value":12.5}]}` con valores numéricos finitos no negativos y sin campos extra |
+
+- `read` devuelve `artifact_ref` (`poimen:message:<id>:sha256:<huella>`), `evidence.accepted_at_ms` y, tras `ack`, `evidence.acknowledged_at_ms`.
+- Los registros de evidencia se conservan incluso cuando el buzón rota sus 2.000 mensajes.
+- No se permite mezclar `deliver`/`wait` con `submit`/`expect` bajo la misma clave ni crear esperas cíclicas.
+
+## 4. Delegar un hijo desde un coordinador (`delegate`)
+
+Desde **`guia`**:
 
 ```bash
-poimen agent coord expect --target revision --key informe-42 --input-revision r42 --format json
+poimen agent coord capacity
+poimen agent coord delegate --role tester --name pruebas --task "Revisar el alcance"
 ```
 
-En `revision` prepara el contenido. Este ejemplo para Linux calcula la huella SHA-256 sin añadir un salto de línea. Conserva los espacios, las comillas y los acentos del original.
+**Límites aplicados automáticamente por el daemon:**
+- **Capacidad de familia:** máximo **4 sesiones activas** (incluida la raíz) y **profundidad máxima 3** (la raíz es profundidad 0). La admisión de memoria del host puede reducirlo.
+- **Herencia restrictiva:** los permisos del hijo (`permission_ceiling`, `can_spawn`, modo lectura) son siempre la **intersección más restrictiva** entre el padre y el rol elegido.
+- **Herencia de proveedor:** el hijo hereda el proveedor de la familia (actualmente la delegación por archivo está disponible para `simulator` y `claude`).
 
-```bash
-contenido='{"pruebas":18,"fallos":0}'
-huella=$(printf '%s' "$contenido" | sha256sum | cut -d' ' -f1)
-poimen agent coord submit --target guia --key informe-42 --input-revision r42 --format json --sha256 "$huella" --payload "$contenido"
-```
+## 5. Conectar un cliente MCP (`poimen mcp`)
 
-Vuelve a `guia` y consulta la entrega.
-
-```bash
-poimen agent coord read --target revision --key informe-42
-```
-
-Busca `wait.status` igual a `resolved` y guarda `artifact_ref`. El campo `evidence.accepted_at_ms` indica cuándo Poimen comprobó la entrega. Después de revisar el contenido, sustituye `m3` por el `message_id` recibido en `poimen agent coord ack --message-id m3`. El acuse registra el procesamiento en `evidence.acknowledged_at_ms`. La exactitud de los datos sigue requiriendo revisión.
-
-- Si el resultado llega primero, `expect` lo verifica al registrar la espera. Si llega después, `read` permite recuperarlo. Repetir la misma operación conserva el identificador original.
-- Cada entrega admite hasta 8 KiB. Elige `text` para texto, `json` para un objeto JSON o `table/v1` para tiempos en milisegundos. Una tabla válida es `{"reference":"base","unit":"ms","rows":[{"name":"inicio","value":12.5}]}`.
-- Usa otra clave si cambia la revisión o si antes utilizaste `deliver` y `wait`. Si una espera provoca un ciclo, consulta `poimen agent coord waits` y cancela la dependencia innecesaria antes de reintentar.
-- En MCP usa `poimen_expect` y `poimen_submit`. Por ejemplo, pasa `{"target":"revision","key":"informe-42","input_revision":"r42","format":"json"}` a `poimen_expect`.
-
-## Crear un hijo
-
-Desde `guia`, consulta `poimen agent coord capacity`. Si quedan plazas, ejecuta
-`poimen agent coord delegate --role tester --name pruebas --task "Revisar el alcance"`.
-Poimen inicia un panel en el mismo espacio con el proveedor de la familia.
-En el simulador escribe `whoami` para ver a sus compañeros o `exit` para salir.
-
-El límite inicial es de cuatro sesiones activas, incluida la raíz, y tres niveles
-de hijos. La política de memoria del host también puede aplazar el arranque.
-El permiso del rol, el límite de acciones y la modalidad de lectura se heredan
-con el criterio más restrictivo. Estos controles regulan las operaciones de
-Poimen. Cada programa continúa ejecutándose con los permisos de su cuenta del sistema.
-
-Al usar un proveedor que consume cuota, revisa qué tareas puede delegar el rol de coordinación. Los hijos heredan el proveedor de su familia. La delegación por archivo está disponible con `simulator` y `claude`.
-
-## Usar un cliente MCP
-
-Configura el cliente que corre dentro del panel del agente para iniciar un
-servidor local por stdio. Si tu cliente admite `mcpServers`, puedes usar esta entrada.
+Cualquier agente que soporte servidores MCP por stdio puede ejecutar `poimen mcp` dentro de su panel. Ejemplo para clientes con `mcpServers`:
 
 ```json
 {
@@ -103,35 +116,31 @@ servidor local por stdio. Si tu cliente admite `mcpServers`, puedes usar esta en
 }
 ```
 
-El cliente debe iniciar el proceso en la sesión del agente y conservar su
-conexión al daemon. Una terminal externa puede consultar `poimen mcp --schema`.
-Las operaciones con datos requieren una sesión de agente registrada. La
-configuración automática del proveedor y su aprobación de herramientas
-dependen del cliente.
+- Inspecciona el esquema JSON completo de las 14 herramientas desde cualquier terminal con **`poimen mcp --schema`**.
+- El puente MCP atiende hasta **8 llamadas simultáneas** (con plazo de 10 s por llamada) y requiere ejecutarse dentro de una sesión de agente registrada.
 
-Prueba `poimen_identity` y `poimen_capacity` sin argumentos. Para leer el
-resultado del ejemplo desde el coordinador, usa `poimen_read` con
-`{"target":"revision","key":"rev-41"}`. Las herramientas admiten los
-mismos campos que `agent coord` con guiones bajos en las claves JSON.
+### Las 14 herramientas MCP y su equivalente en CLI
+
+| Objetivo | Herramientas MCP | Comando CLI (`poimen agent coord ...`) |
+| --- | --- | --- |
+| Identidad, compañeros y plazas | `poimen_identity`, `poimen_list`, `poimen_capacity` | `identity`, `list`, `capacity` |
+| Mensajería directa y buzón | `poimen_send`, `poimen_inbox`, `poimen_ack` | `send`, `inbox`, `ack` |
+| Lanzar un hijo por rol | `poimen_delegate` | `delegate` |
+| Entrega simple y lectura | `poimen_deliver`, `poimen_read` | `deliver`, `read` |
+| Evidencia verificada (SHA-256) | `poimen_submit`, `poimen_expect` | `submit`, `expect` |
+| Esperas y cancelación | `poimen_wait`, `poimen_waits`, `poimen_cancel` | `wait`, `waits`, `cancel` |
+
+## Códigos de error habituales
 
 | Error | Qué revisar |
 | --- | --- |
-| `permission_denied` | Comprueba la identidad, el rol y que el destinatario pertenezca al mismo espacio. |
-| `resource_capacity` | Consulta las plazas disponibles y la presión de memoria antes de volver a intentarlo. |
-| `idempotency_conflict` | Revisa la clave ya entregada o el nombre del hijo existente. |
-| `invalid_evidence` | Comprueba los bytes de la respuesta, la huella, la revisión, el formato y el productor elegido. |
-| `invalid_request` | Comprueba la clave, el plazo máximo de 3000 ms y si hay esperas circulares. |
-| `unsupported_version` | Actualiza el daemon junto con el cliente. Los agentes anteriores necesitan una sesión nueva para utilizar las herramientas. |
+| `permission_denied` | Identidad del panel, permiso `can_spawn` del rol o destinatario fuera del espacio |
+| `resource_capacity` | Plazas de la familia (`capacity`) o presión de memoria en el equipo |
+| `idempotency_conflict` | Clave ya entregada con otro contenido o nombre de hijo repetido |
+| `invalid_evidence` | Bytes exactos, huella SHA-256, revisión declarada, formato o productor |
+| `invalid_request` | Clave mal formada, `timeout_ms > 3000` o espera circular |
+| `unsupported_version` | Daemon antiguo sin `agent_coordination_v1` / `agent_evidence_v1` o sesión abierta antes de actualizar |
 
-## Referencia rápida
+---
 
-| Necesito | Herramientas MCP |
-| --- | --- |
-| Conocer mi rol, mis compañeros y las plazas disponibles | `poimen_identity`, `poimen_list`, `poimen_capacity` |
-| Enviar un mensaje, abrir el buzón y confirmar su procesamiento | `poimen_send`, `poimen_inbox`, `poimen_ack` |
-| Iniciar un hijo por rol | `poimen_delegate` |
-| Entregar y consultar una respuesta | `poimen_deliver`, `poimen_read` |
-| Verificar una respuesta y su revisión | `poimen_submit`, `poimen_expect` |
-| Registrar, consultar y cancelar esperas | `poimen_wait`, `poimen_waits`, `poimen_cancel` |
-
-[Elegir un rol](https://github.com/poimEngine/poimen/wiki/Roles) · [Mensajes y esperas manuales](https://github.com/poimEngine/poimen/wiki/Mensajes)
+**Siguientes pasos** · [Mensajes y esperas](https://github.com/poimEngine/poimen/wiki/Mensajes) · [Equipos y flujos](https://github.com/poimEngine/poimen/wiki/Patrones) · [Roles y permisos](https://github.com/poimEngine/poimen/wiki/Roles)

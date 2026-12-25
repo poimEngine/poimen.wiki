@@ -1,165 +1,138 @@
-# Procesos y memoria
+# Procesos, memoria y validación
 
-Si el equipo va lento, abre la vista **Tasks**. Pulsa `Ctrl-b :`, escribe `tasks` y confirma con Enter. Desde `NAV` también puedes pulsar `T`.
+Poimen incluye herramientas integradas para controlar cuánta RAM consumen tus sesiones, evitar que el equipo se quede sin memoria al abrir varios agentes, limpiar árboles de procesos sin dejar huérfanos y coordinar compilaciones pesadas en paralelo.
 
-## Encontrar el proceso
+## 1. Monitor de procesos y RAM (`:tasks`)
 
-Localiza la sesión por su ID, el rol del agente o la pestaña. La lista muestra el PID, la RAM atribuida, el estado y el bloqueo de entrada. En Linux la información depende de `/proc` y de las capacidades de cgroup disponibles. En macOS se mide con las llamadas del sistema. Una cifra ausente significa que la medición no está disponible.
+Abre la vista **Tasks** en la TUI pulsando `T` en modo `NAV`, `Espacio l`, `:tasks` (o `:top`, `:lowmem`, `:ps`) o haciendo clic en `[Tasks]` en la barra superior.
 
-- Usa las flechas y Enter para enfocar una sesión.
-- Pulsa `r` para actualizar la lista.
-- Guarda el trabajo antes de usar `Stop` o `x`. Estas acciones solicitan el cierre de la sesión seleccionada.
+Muestra una tabla en vivo con cada sesión:
+- Identificador de sesión, PID, agente/rol, espacio y pestaña.
+- **RAM atribuida** (en Linux vía cgroup v2 delegado o suma RSS en `/proc`; en macOS vía llamadas del sistema).
+- Estado (`running`, `stopping`, …) y candado de entrada (`[RO]` / `[RW]`).
 
-## Consultar el consumo desde la CLI
+### Atajos en Tasks
+- `j` / `k` o flechas: seleccionar sesión.
+- `Enter` (o clic en `[Focus]`): saltar al panel de esa sesión.
+- `r`: refrescar mediciones de memoria.
+- `x` (o clic en `[Stop]`): solicitar el cierre de la sesión seleccionada (guarda tu trabajo antes).
+- `Esc` o `q`: cerrar la vista.
 
-Ejecuta `poimen inspect s1` con el ID de tu sesión. Al responder la terminal verás los mismos datos de memoria que utiliza la columna **RAM** de Tasks. La CLI los muestra en bytes. Las dos lecturas pueden cambiar entre consultas.
-
-| Campo | Cómo leerlo |
-| --- | --- |
-| `memory_bytes` | Memoria atribuida a la sesión. `unknown` indica que falta la medición. |
-| `memory_source` | `cgroup_v2` usa el consumo del grupo de la sesión. `rss` suma la memoria residente de sus procesos y puede contar páginas compartidas varias veces. |
-| `descendant_count` | Procesos vivos por debajo de la shell o programa principal. |
-| `cleanup_capability` | `cgroup_v2_delegated` indica que Poimen puede gestionar el grupo. Con `process_group_limited` un proceso que se independiza puede sobrevivir a la parada. |
-
-## Resolver un cierre incompleto
-
-Si aparece `cleanup incomplete`, el programa principal puede haber terminado mientras quedan procesos en la sesión. Poimen mantiene la reserva de memoria y muestra `stopping`. Si aparece `stop unconfirmed`, también puede haber fallado la comunicación o la escritura del informe.
-
-1. Sustituye `s1` por tu sesión y ejecuta `poimen inspect s1`. Si responde el proceso que gestiona la terminal, busca `cleanup_status: incomplete`. El campo `cleanup_survivors` indica cuántos procesos seguían vivos. Con cero aún puede faltar la confirmación de salida del proceso principal.
-2. Espera unos segundos y ejecuta `poimen stop s1` de nuevo. Desde la TUI abre **Tasks**, pulsa `r` para actualizar, selecciona la sesión y pulsa `x`. El reintento vuelve a comprobar los procesos que quedan.
-3. Consulta `poimen list` o `poimen inspect s1` para confirmar el estado. Si el cierre sigue pendiente, conserva el [directorio de la sesión](https://github.com/poimEngine/poimen/wiki/Archivos) y revisa sus permisos y el espacio disponible.
-
-Si solo quieres salir de la interfaz y volver más tarde, usa `Ctrl-b d` para [desconectarte](https://github.com/poimEngine/poimen/wiki/Sesiones).
-
-## Abrir una sesión con poca memoria
-
-Al pedir otra terminal desde la CLI o la TUI, el daemon comprueba el consumo de las sesiones, las reservas pendientes y la memoria disponible en el equipo. En Linux toma como presupuesto el 70 % del menor límite entre la RAM física y los grupos de memoria de Linux (cgroup v2).
-
-Para reservar más memoria a otras aplicaciones, puedes fijar un máximo al iniciar el daemon. Este ejemplo limita el presupuesto gestionado a 2 GiB.
-
-```bash
-POIMEN_MEMORY_BUDGET_MIB=2048 poimen daemon
-```
-
-El cálculo deja el 15 % del presupuesto para coordinación. Estos son los valores iniciales por tipo de trabajo.
-
-| Tipo | Estimación inicial | RAM que debe quedar libre |
-| --- | ---: | ---: |
-| Lead | 256 MiB | 128 MiB |
-| Active o Worker | 128 MiB | 256 MiB |
-| Idle | 64 MiB | 256 MiB |
-
-Las reservas se usan para decidir si cabe otra sesión. Los programas que ya están abiertos pueden seguir consumiendo memoria.
-
-Con los roles incluidos, `poimen spawn brain` desde una terminal externa solicita la reserva Lead de 256 MiB. Desde una shell administrada, la misma orden solicita la reserva ordinaria de 128 MiB. Cambiar `POIMEN_ROLE` en el panel no eleva su prioridad. Para delegar trabajo desde un agente registrado, usa [la delegación por rol](https://github.com/poimEngine/poimen/wiki/Coordinacion#crear-un-hijo).
-
-El daemon comprueba los cambios en `config.toml` e `init.lua` antes de reutilizar las reservas por rol. Si falla la lectura, se aplica la reserva de trabajador. Revisa los archivos con `poimen config check`.
-
-Si aparece `queued: resource_capacity`, el daemon ya ha esperado brevemente y la solicitud ha terminado. Guarda tu trabajo, libera memoria y vuelve a pedir la sesión. Un presupuesto de cero o mal escrito impide abrir nuevas sesiones. Corrige el valor en el entorno del daemon.
-
-Si Poimen solo puede medir parte de la memoria, puedes abrir una primera terminal con la política comunitaria o LowMem cuando no haya sesiones ni reservas pendientes y los límites conocidos lo permitan. Para abrir otra, cierra la anterior o recupera las mediciones. En Linux comprueba el acceso a `/proc` y los límites del servicio. Poimen localiza el montaje de cgroup v2 y tiene en cuenta los límites de los grupos superiores visibles.
-
-### Averiguar por qué una terminal espera
-
-Si quieres ver las decisiones de memoria al abrir terminales, inicia el daemon con el registro activo.
-
-```bash
-POIMEN_ADMISSION_LOG=1 poimen daemon
-```
-
-Abre una sesión desde otro cliente. En la terminal del daemon busca un registro JSON con `event` igual a `admission`. Lee `reason` para conocer el motivo, `wait_ms` para ver la espera y `outcome` para saber si se reservó memoria. `sample_age_ms` indica la antigüedad de las mediciones y `reused` cuántas se reutilizaron. El motivo `unmeasured first terminal` indica que la primera terminal arrancó con mediciones incompletas. Para dejar de registrar estas decisiones, inicia el daemon sin esa variable la próxima vez.
-
-## Compartir recursos entre compilaciones
-
-Puedes limitar cuántas órdenes finitas ejecutan a la vez tus terminales y agentes. Haz que cada uno use `poimen validate`. Funciona con el daemon apagado. Desde un proyecto Rust con `Cargo.toml`, ejecuta por ejemplo lo siguiente.
-
-```bash
-poimen validate --input Cargo.toml --workers 2 --max-concurrent 2 -- cargo check
-```
-
-Si cuatro terminales ejecutan esta orden, entran hasta dos a la vez. A cada herramienta se le solicitan dos trabajadores mediante `POIMEN_VALIDATION_WORKERS`, `CARGO_BUILD_JOBS` y `RUST_TEST_THREADS`. El programa decide si respeta esas variables. Los procesos iniciados directamente fuera de Poimen quedan fuera de la cola.
-
-Para ejecutar una orden a solas y esperar como máximo un minuto entre cola y ejecución, usa `--exclusive` y `--timeout-ms`.
-
-```bash
-poimen validate --input Cargo.toml --exclusive --timeout-ms 60000 -- cargo fmt --check
-```
-
-- Repite `--input` por cada archivo que quieras vigilar. Si uno cambia o se sustituye durante la espera, verás `input_changed` y tendrás que revisar el cambio antes de volver a ejecutar la orden.
-- La cola se comparte entre procesos de tu cuenta con el mismo `XDG_RUNTIME_DIR`. Si ves `unsafe_runtime`, comprueba que sea un directorio absoluto privado de tu propiedad con modo `0700`, sin enlaces simbólicos en la ruta.
-- Si recibes `invalid_config`, ejecuta `poimen config check`. Además de la sintaxis, revisa los permisos del directorio de configuración. Poimen rechaza los ajustes si otros usuarios o el grupo pueden escribir en él.
-- Si no indicas plazo, dispones de diez minutos. Pulsa `Ctrl+C` para cancelar. Con `process_group_limited` la limpieza de procesos que se independicen puede quedar incompleta.
-
-Poimen devuelve un informe JSON. `queue_ms` mide la espera, `workers` muestra el límite solicitado y `outcome` indica el resultado. Si lees `failed`, consulta `exit_code`. La orden se ejecuta sin interacción y su salida se descarta. Cuando necesites los mensajes de la herramienta, configúrala para escribir en un archivo privado.
-
-### Ajustar el paralelismo a la memoria disponible
-
-Desde un proyecto Rust puedes dejar que Poimen elija el paralelismo de una orden.
-
-```bash
-poimen validate --input Cargo.toml --adaptive -- cargo check
-```
-
-El campo `profile` del informe indica qué eligió Poimen. `reason` explica la decisión. Los límites de una orden ya iniciada se mantienen.
-
-| Si usas LowMem | Perfil | Trabajadores por orden | Órdenes simultáneas |
-| --- | --- | --- | --- |
-| Hay al menos 512 MiB de margen | `Balanced` | 2 | Hasta 4 |
-| Quedan menos de 512 MiB o faltan mediciones | `Strict` | 1 | 1 |
-
-Poimen usa el menor valor entre la RAM disponible, el margen de los cgroups y el presupuesto. Con 4 GiB disponibles y un presupuesto de 2 GiB quedan 2 GiB para decidir, salvo que un cgroup deje menos. Si quieres limitar una sola invocación, coloca la variable delante de la orden, por ejemplo `POIMEN_MEMORY_BUDGET_MIB=256 poimen validate --input Cargo.toml --adaptive -- cargo check`.
-
-El perfil adaptativo comunitario usa `Strict`. Para pedir valores concretos en cualquiera de las ediciones sustituye `--adaptive` por `--workers 2 --max-concurrent 2`. La herramienta que ejecutas decide cuánta RAM consume.
-
-Puedes [guardar los límites en tu configuración](https://github.com/poimEngine/poimen/wiki/Configuracion) para compartirlos entre proyectos.
-
-## Qué ocurre con el historial al faltar memoria
-
-En una instalación con Lowmem, Poimen revisa el consumo cada dos segundos. Para reducirlo elige una terminal sin clientes conectados, con al menos 30 segundos sin actividad y 256 KiB de líneas antiguas. La pantalla visible y la salida reciente siguen disponibles.
-
-- A partir del 75 % del presupuesto puede conservar solo las últimas líneas que caben en 64 KiB. **Las líneas que se recortan se pierden**.
-- A partir del 85 % prefiere guardar en disco el historial de los roles Worker e Idle. Al volver al panel, la terminal recupera las líneas guardadas.
-- Poimen comprueba el consumo de nuevo después de cada operación. La recuperación automática de memoria nunca cierra tus sesiones.
-
-Para comprobar una sesión, sustituye `s1` por su identificador.
+### Consultar los mismos datos por CLI
 
 ```bash
 poimen inspect s1
 ```
 
-| Campo | Qué te indica |
+| Campo | Interpretación |
 | --- | --- |
-| `history_lines` | Líneas antiguas que permanecen en la memoria de la terminal. |
-| `history_saved_lines` | Líneas guardadas en disco que esperan la confirmación de recuperación. |
-| `history_disk_bytes` | Tamaño del contenido guardado en disco. |
-| `history_trimmed_lines` | Líneas descartadas por la compactación. |
-| `history_rss_reclaimed_bytes` | Descenso de memoria residente observado en la última operación. Cero indica que no bajó. `unknown` indica que falta una medición. |
-| `history_error` | Motivo por el que surgió un problema al guardar o recuperar el historial. |
+| `memory_bytes` | Memoria atribuida a la sesión en bytes (`unknown` si no hay medición). |
+| `memory_source` | `cgroup_v2` (consumo exacto del cgroup de la sesión) o `rss` (suma de memoria residente de sus procesos; puede contar páginas compartidas más de una vez). |
+| `descendant_count` | Número de procesos descendientes vivos bajo el programa principal. |
+| `cleanup_capability` | `cgroup_v2_delegated` (limpieza completa garantizada por cgroup) o `process_group_limited` (un proceso que se independice con `setsid` puede sobrevivir). |
 
-Si hay un error, [conserva la sesión y revisa la copia](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes). Después de reiniciar el daemon, las terminales que siguen vivas pueden recuperar el historial guardado. Poimen evita recortar esas terminales si desconoce su rol original.
+## 2. Resolver un cierre incompleto
 
-## Consultar la política de memoria
+Si al parar una sesión aparece `cleanup incomplete` o `stop unconfirmed`, el proceso principal puede haber salido mientras aún quedan hijos vivos, o falló la confirmación del informe `cleanup.json`. Poimen mantiene la sesión en `stopping` y conserva su reserva de memoria hasta confirmarlo.
 
-Desde otra terminal conectada al mismo daemon puedes consultar qué política usa y cómo evaluaría una tarea.
+1. Consulta `poimen inspect s1` y revisa `cleanup_status: incomplete` y `cleanup_survivors`.
+2. Espera unos segundos y repite `poimen stop s1` (o pulsa `r` y luego `x` sobre la fila en `:tasks`). El reintento vuelve a observar los procesos reales sin reutilizar una lista vieja de PIDs.
+3. Verifica con `poimen list` o `poimen inspect s1`. Si persiste, **no borres** el directorio temporal de la sesión (`$XDG_RUNTIME_DIR/poimen/sessions/s1/`) y revisa permisos y espacio en disco.
+
+## 3. Admisión de sesiones y presupuesto de memoria
+
+Antes de abrir una terminal o un agente (incluido un agente ACP), el daemon evalúa las sesiones activas, las reservas pendientes y la memoria disponible del equipo mediante el **`ResourceGovernor`**:
+
+- En Linux usa como presupuesto el **70 %** del menor límite entre la RAM física y los cgroups v2 visibles.
+- Puedes fijar un presupuesto máximo explícito al arrancar el daemon (ejemplo: 2 GiB):
+
+```bash
+POIMEN_MEMORY_BUDGET_MIB=2048 poimen daemon
+```
+
+- Se reserva el **15 %** del presupuesto para coordinación y sobrecoste del sistema. Estimaciones iniciales por tipo de rol (`resource_role`):
+
+| Nivel (`resource_role`) | Estimación inicial | Margen mínimo libre |
+| --- | ---: | ---: |
+| `lead` (p. ej. `brain`, `architect`) | 256 MiB | 128 MiB |
+| `active` / `worker` (p. ej. `coder`, `tester`, shells) | 128 MiB | 256 MiB |
+| `idle` | 64 MiB | 256 MiB |
+
+- Solo una **terminal externa del operador** o una delegación autorizada (`poimen agent coord delegate`) obtiene la reserva `lead`; lanzar un rol desde una shell ordinaria dentro de un panel usa la reserva de trabajador (128 MiB), aunque modifiques `POIMEN_ROLE`.
+- Si no cabe otra sesión, la solicitud espera brevemente en la cola FIFO (hasta 750 ms) y termina con `queued: resource_capacity`. Libera memoria y vuelve a intentarlo.
+
+### Depurar decisiones de admisión
+
+```bash
+POIMEN_ADMISSION_LOG=1 poimen daemon
+```
+
+Emite registros JSON con `"event": "admission"`, `reason`, `wait_ms`, `outcome`, `sample_age_ms` y `reused`.
+
+## 4. Política comunitaria frente a LowMem
+
+El binario público de `poimEngine/poimen` incluye la política **`community`**. La distribución con **`poimen-lowmem`** (integrada en el mismo binario `poimen` a través del trait público `ResourceGovernor`) añade admisión consciente del presupuesto, perfiles adaptativos de validación y recuperación automática de memoria en terminales inactivas.
+
+Comprueba qué política está activa con:
 
 ```bash
 poimen policy 64 1024
 ```
 
-El primer número es la memoria estimada del trabajo y el segundo es el presupuesto, ambos en MiB. `compiled` identifica la política del cliente y `active` la del daemon.
+El primer número es la memoria estimada del trabajo (MiB) y el segundo el presupuesto simulado (MiB). La consulta no crea sesiones ni modifica reservas.
 
-`probe.decision` informa de una simulación sobre una máquina vacía. `allow` indica que la política admitiría el trabajo, `queue` que lo aplazaría y `deny` que lo rechazaría. Esta consulta deja intactas las sesiones y la memoria disponible.
-
-## ¿Cómo sé si estoy usando Lowmem?
-
-Con el daemon abierto, ejecuta `poimen policy` y compara los campos `compiled` y `active`.
-
-| `compiled` | `active` | Qué estás usando |
+| `compiled` | `active` | Significado |
 | --- | --- | --- |
-| `community` | `community` | El cliente y el daemon utilizan la política comunitaria. |
-| `poimen-lowmem` | `poimen-lowmem` | El ejecutable incluye Lowmem y el daemon lo tiene activo. |
-| `poimen-lowmem` | `community` | El cliente está conectado a un daemon con otra política. Comprueba `command -v poimen` y el [directorio de ejecución](https://github.com/poimEngine/poimen/wiki/Archivos). |
+| `community` | `community` | Cliente y daemon usan la política comunitaria. |
+| `poimen-lowmem` | `poimen-lowmem` | Ambos tienen LowMem activo. |
+| `poimen-lowmem` | `community` | El cliente se conectó a un daemon compilado sin LowMem; revisa `command -v poimen` y `--runtime-dir`. |
 
-La distribución con Lowmem utiliza el mismo comando `poimen`. Lowmem va dentro del ejecutable. Puedes usarlo sin instalar otro programa ni arrancar un servicio adicional. Una decisión en `probe` solo describe la consulta simulada. Por sí sola no reserva memoria para futuras sesiones.
+### Recuperación automática del historial (LowMem)
 
-[Inspeccionar una sesión](https://github.com/poimEngine/poimen/wiki/Sesiones) · [Consultar otra máquina](https://github.com/poimEngine/poimen/wiki/Equipos-remotos)
+Cada 2 segundos, LowMem revisa el consumo. Solo actúa sobre terminales **sin clientes conectados**, **inactivas al menos 30 segundos**, **no `lead`**, y con **al menos 256 KiB** de historial antiguo. Nunca cierra sesiones ni congela procesos (`SIGSTOP` está prohibido por contrato):
+
+- **Desde el 75 % del presupuesto:** puede compactar el historial a los últimos 64 KiB (**las líneas recortadas se pierden**).
+- **Desde el 85 %:** prefiere volcar el historial de roles `worker`/`idle` a disco (`.spill`) y restaurarlo al volver al panel.
+
+## 5. Limitar compilaciones y pruebas en paralelo (`poimen validate`)
+
+Cuando varios agentes o terminales ejecutan `cargo check`, `cargo test` o compilaciones pesadas a la vez, pueden saturar la CPU y la RAM. **`poimen validate`** comparte una cola de permisos por usuario en `$XDG_RUNTIME_DIR/poimen-validation-v1` (funciona incluso con el daemon apagado).
+
+### Ejemplo con límites explícitos
+
+```bash
+poimen validate --input Cargo.toml --workers 2 --max-concurrent 2 -- cargo check
+```
+
+Si cuatro agentes ejecutan esta orden a la vez, solo entran dos simultáneamente. Poimen inyecta automáticamente:
+- `POIMEN_VALIDATION_WORKERS=2`
+- `CARGO_BUILD_JOBS=2`
+- `RUST_TEST_THREADS=2`
+
+### Modo exclusivo y plazo máximo
+
+```bash
+poimen validate --input Cargo.toml --exclusive --timeout-ms 60000 -- cargo fmt --check
+```
+
+- `--input ARCHIVO` (repetible): registra la huella del archivo; si cambia mientras el trabajo esperaba en cola, Poimen detiene el lanzamiento con `outcome: "input_changed"`.
+- `--timeout-ms`: plazo total entre cola y ejecución (por defecto 600.000 ms = 10 minutos).
+- La orden se ejecuta sin interacción y su salida no se mezcla con el informe JSON; si necesitas logs de la herramienta, redirígelos a un archivo privado.
+
+### Modo adaptativo según la memoria libre (`--adaptive`)
+
+```bash
+poimen validate --input Cargo.toml --adaptive -- cargo check
+```
+
+| Edición / margen disponible | Perfil | Trabajadores | Órdenes simultáneas |
+| --- | --- | ---: | ---: |
+| `community` (siempre) | `Strict` | 1 | 1 |
+| `poimen-lowmem` con ≥ 512 MiB de margen | `Balanced` | 2 | Hasta 4 |
+| `poimen-lowmem` con < 512 MiB o sin mediciones | `Strict` | 1 | 1 |
+
+Puedes fijar estos valores de forma permanente en `~/.config/poimen/config.toml` bajo `[validation]` (ver [Configuración](https://github.com/poimEngine/poimen/wiki/Configuracion#limitar-compilaciones-y-pruebas-validation)).
+
+---
+
+**Siguientes pasos** · [Sesiones persistentes](https://github.com/poimEngine/poimen/wiki/Sesiones) · [Configuración](https://github.com/poimEngine/poimen/wiki/Configuracion) · [SDK, archivos y protocolo](https://github.com/poimEngine/poimen/wiki/SDK-y-protocolo)

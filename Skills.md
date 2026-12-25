@@ -1,8 +1,23 @@
-# Crear y asignar skills
+# Skills e instrucciones
 
-Una skill es una guía escrita en un archivo `SKILL.md`. Sirve para dar a los agentes instrucciones reutilizables, como las convenciones del proyecto o la forma de entregar un informe.
+Una **skill** es una guía reutilizable en Markdown (`SKILL.md` con cabecera YAML `name` y `description`) que Poimen empaqueta y entrega a los agentes al arrancar. Sirve para codificar estándares de revisión, convenciones del repositorio, protocolos de coordinación o buenas prácticas de cada lenguaje.
 
-## Encontrar las instrucciones activas
+## Catálogo en 3 niveles y las 17 skills integradas
+
+Poimen resuelve cada skill por orden de prioridad: **Proyecto (`.poimen/skills/`) → Usuario (`~/.config/poimen/skills/`) → Integradas (`built-in`)**. Las skills globales están protegidas: un proyecto nunca puede sustituir una skill global del usuario ni una integrada global.
+
+### Las 17 skills integradas de fábrica
+
+| Categoría | Skills integradas |
+| --- | --- |
+| **Coordinación Poimen** | `poimen-comms` *(global por defecto)*, `poimen-bus`, `poimen-orchestrate` |
+| **Ingeniería y flujo** | `plan-tasks`, `implement-task`, `code-review`, `security-review`, `write-tests`, `debug`, `conventional-commits`, `pr-workflow`, `docs-lookup`, `manual-sync` |
+| **Lenguajes (autodetección)** | `lang-rust` (`Cargo.toml`), `lang-ts` (`package.json`/`tsconfig.json`), `lang-python` (`pyproject.toml`/`requirements.txt`), `lang-go` (`go.mod`) |
+
+- **`poimen-comms`** se entrega automáticamente a todos los agentes para explicarles sus variables `POIMEN_*`, cómo consultar compañeros (`poimen agent whoami`/`list`) y cómo usar el buzón y las esperas. Si no la quieres, puedes desactivarla con `poimen skill disable poimen-comms`.
+- La detección automática de lenguaje se controla con `[skills].auto_detect_language` (`true` por defecto).
+
+## Inspeccionar y explicar qué skill ganó
 
 ```bash
 poimen skill list
@@ -10,50 +25,72 @@ poimen skill show poimen-comms
 poimen skill explain poimen-comms
 ```
 
-`poimen-comms` explica cómo consultar la identidad del agente, localizar compañeros y usar el buzón. Para las guías de un rol, primero se consulta el proyecto, después la configuración personal y por último las guías integradas. Las guías globales quedan protegidas frente a sustituciones del proyecto. `winning_tier` indica cuál se eligió.
+En la TUI pulsa **`S`** en `NAV` (o `:skills`) para abrir el catálogo interactivo y pulsar `Espacio` para activar o desactivar el estado global de una skill de usuario/integrada.
 
-## Entender por qué un agente recibió una skill
+### Por qué un agente recibió cada skill
 
-Consulta `delivery.skills` en la respuesta de `poimen spawn` o ejecuta `poimen agent whoami` desde el programa que abrió el rol. El campo `source` indica el origen de la definición. `reasons` explica cómo se eligió.
+Consulta `delivery.skills` en la salida de `poimen spawn`, en `poimen agent whoami` o en `$POIMEN_SKILLS_DIR/delivery.json`. Cada entrada incluye `source`, `shadowed`, la huella `sha256` exacta del archivo entregado y los motivos (`reasons`):
 
-| Motivo | Cuándo se aplica |
+| Motivo | Cuándo se añade |
 | --- | --- |
-| `global` | La guía está activa para todos los roles. |
-| `role` | El rol incluye la guía en su lista de skills. |
-| `agent` | La elegiste para este lanzamiento con `--skill`. |
-| `language` | Poimen encontró un archivo del lenguaje, como `Cargo.toml` para Rust. |
+| `global` | Activa para todos los roles (`poimen-comms`, `[skills].global` o `~/.config/poimen/skills/_global/`). |
+| `role` | Incluida en la lista `skills` del rol. |
+| `agent` | Añadida puntualmente en ese lanzamiento con `--skill`. |
+| `language` | Detectada automáticamente por los archivos del repositorio. |
 
-Una guía puede tener varios motivos y aparece una sola vez. Las guías desactivadas quedan fuera. `sha256` identifica el contenido exacto del archivo de la sesión. Si cambias una definición, abre un agente nuevo para recibir la actualización.
+Cada skill aparece una sola vez aunque coincidan varios motivos. Las skills en `[skills].disabled` quedan siempre excluidas. Si modificas un `SKILL.md`, abre un agente nuevo para recibir la nueva versión.
 
-## Ajustar una sola sesión
+## Ajustar skills solo para una sesión
 
-Usa `poimen spawn coder --skill debug --no-skill write-tests "Investigar la regresión"` o `:spawn coder --skill debug --no-skill write-tests Investigar la regresión`. Sitúa las opciones antes de la tarea. Las demás guías se heredan del entorno y del rol. Una skill desactivada por configuración sigue bloqueada. Para inspeccionar la entrega desde la terminal del agente, consulta `$POIMEN_SKILLS_DIR/delivery.json`.
-
-## Copiar o importar una guía
-
-En la TUI usa `:catalog copy skill debug diagnostico`. Si el destino es correcto pulsa `y`. Para asignarla, escribe `:role add-skill tester diagnostico`. Exporta una copia privada con `poimen catalog export skill diagnostico SKILL.md`.
-
-En otra máquina usa `:catalog import skill diagnostico SKILL.md --project`. El nombre debe coincidir con `name` en el archivo. Lee el orden de precedencia, confirma con `y` o descarta con `Esc`. Comprueba qué definición ganó con `poimen catalog show skill diagnostico`. Para volver a la versión personal o integrada puedes retirar una sustitución local con `poimen skill reset diagnostico --project`.
-
-## Escribir una guía de revisión
+Coloca `--skill` y `--no-skill` **antes del texto de la tarea**:
 
 ```bash
-poimen skill create revision-local --user --description "Revisar cambios y anotar riesgos" --role reviewer
+poimen spawn coder --skill debug --no-skill write-tests "Investigar la regresión"
+```
+
+También funciona en la paleta de la TUI: `:spawn coder --skill debug --no-skill write-tests Investigar la regresión`. Una skill deshabilitada en tu configuración sigue bloqueada aunque pases `--skill`.
+
+## Crear, asignar, compartir y restaurar skills
+
+### Crear una skill propia (usuario o proyecto)
+
+```bash
+poimen skill create revision-local \
+  --user \
+  --description "Revisar cambios y anotar riesgos" \
+  --role reviewer
+
 poimen skill explain revision-local
 ```
 
-Abre el archivo indicado en `path` y completa las instrucciones. Puedes usar este texto como punto de partida.
+Desde la TUI, `:skill new revision-local Revisar cambios` crea `~/.config/poimen/skills/revision-local/SKILL.md` (modo `0600`) y lo abre automáticamente en tu `$EDITOR` dentro de una pestaña nueva.
 
-> Lee los cambios del árbol de trabajo asignado. Señala primero los errores que impiden usar la aplicación. Para cada hallazgo indica el archivo, el comportamiento observado y cómo reproducirlo.
+**Reglas de archivo:** UTF-8 válido, máximo **64 KiB** (incluyendo cabecera y cuerpo), archivos y directorios reales (sin enlaces simbólicos) y permisos privados en ámbito de usuario.
 
-Guarda el archivo en UTF-8. El límite de 64 KiB incluye la cabecera y el texto. Usa archivos y carpetas reales, sin enlaces simbólicos.
+### Asignar, hacer global, desactivar y restaurar
 
-## Reutilizarla
+```bash
+poimen skill attach revision-local --role tester   # adjuntar a otro rol
+poimen skill global revision-local                 # aplicar a todos los roles (solo usuario)
+poimen skill global revision-local --off           # quitar de globales
+poimen skill disable lang-go                       # desactivar globalmente
+poimen skill disable lang-go --off                 # volver a activar
+poimen skill reset revision-local --project        # eliminar sustitución de proyecto
+```
 
-Asigna la guía a otro rol con `poimen skill attach revision-local --role tester`. Para incluir esta guía personal en todos tus roles, usa `poimen skill global revision-local`. Revisa la configuración con `poimen config check`.
+### Copiar, exportar e importar con vista previa (`catalog`)
 
-Si la guía pertenece a un repositorio, créala con `--project` y asígnala a un rol concreto. El proyecto puede desactivar más guías y debe respetar tus exclusiones. Reserva `_global` y `skills.global` para la configuración personal. Si necesitas compartir una guía de proyecto con todos tus roles, revisa su contenido y guárdala en tu catálogo personal antes de activarla.
+```bash
+poimen catalog copy skill debug diagnostico
+poimen catalog export skill diagnostico SKILL.md
+poimen catalog import skill diagnostico SKILL.md --project
+```
 
-Al iniciar un nuevo agente por rol, Poimen reúne las guías en `POIMEN_SKILLS_DIR`. Dentro del panel puedes consultar su `INDEX.md`. Revisa siempre las instrucciones aportadas por un repositorio antes de permitir que un agente las siga.
+En la TUI usa `:catalog copy skill debug diagnostico` o `:catalog import skill diagnostico SKILL.md --project`, revisa el orden de precedencia y confirma con `y` (o cancela con `Esc`).
 
-[Gestionar roles](https://github.com/poimEngine/poimen/wiki/Roles) · [Buzón de agentes](https://github.com/poimEngine/poimen/wiki/Mensajes) · [Dónde se guardan las skills](https://github.com/poimEngine/poimen/wiki/Archivos)
+> [!WARNING]
+> **Revisa siempre las skills de un repositorio ajeno** (`.poimen/skills/`) antes de lanzar agentes sobre él. Un proyecto puede aportar guías para roles concretos y desactivar skills adicionales, pero nunca puede crear skills globales (`.poimen/skills/_global` y `[skills].global` en proyecto son rechazados) ni reactivar una skill que tú hayas desactivado.
+
+---
+
+**Siguientes pasos** · [Roles y permisos](https://github.com/poimEngine/poimen/wiki/Roles) · [Equipos y flujos](https://github.com/poimEngine/poimen/wiki/Patrones) · [Archivos y directorios](https://github.com/poimEngine/poimen/wiki/Archivos)

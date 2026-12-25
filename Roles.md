@@ -1,46 +1,69 @@
 # Roles y permisos
 
-Un rol reúne el proveedor, las instrucciones, las skills y las preferencias de ejecución que quieres reutilizar. Puedes abrir el catálogo con `R` en navegación o con `poimen role list`.
+Un **rol** reúne el proveedor, el modelo, las alternativas (`fallback`), las skills, el uso de worktree Git, las capacidades obligatorias y los controles de permisos de un perfil de agente reutilizable. Puedes consultar el catálogo con `R` en `NAV` (`:roles`) o con `poimen role list`.
 
-| Rol | Cuándo usarlo |
-| --- | --- |
-| `brain` | Dividir y coordinar un encargo. |
-| `architect` | Evaluar el diseño de un cambio. |
-| `researcher` | Investigar una pregunta antes de implementar. |
-| `coder` | Cambiar código en el proyecto. |
-| `tester` | Preparar y ejecutar comprobaciones. |
-| `reviewer` | Revisar los cambios. |
-| `auditor` | Examinar permisos y riesgos. |
-| `docs` | Redactar o actualizar documentación. |
+## Los 8 roles integrados
 
-## Crear un rol propio
+| Rol | Proveedor por defecto | Nivel de recursos | Techo de permisos | Worktree | `[RO]` inicial | Otros controles |
+| --- | --- | --- | --- | :---: | :---: | --- |
+| **`brain`** | `claude` (opus) | `lead` (256 MiB) | `full` | No | No | `can_spawn = true` (puede delegar hijos) |
+| **`architect`** | `claude` (opus) | `lead` (256 MiB) | `ask` | No | Sí | Diseño y revisión arquitectónica |
+| **`researcher`** | `gemini` | `worker` (128 MiB) | `ask` | No | Sí | Investigación antes de implementar |
+| **`coder`** | `codex` | `active` (128 MiB) | `edit` | **Sí** | No | Cambios de código en worktree aislado |
+| **`tester`** | `claude` (sonnet) | `worker` (128 MiB) | `edit` | No | No | Pruebas y depuración |
+| **`reviewer`** | `gemini` | `worker` (128 MiB) | `ask` | No | Sí | `must_differ_from = "coder"` (revisión cruzada de proveedor) |
+| **`auditor`** | `claude` (opus) | `worker` (128 MiB) | `ask` | No | Sí | `must_differ_from = "coder"` (seguridad y riesgos) |
+| **`docs`** | `gemini` | `worker` (128 MiB) | `edit` | No | No | Documentación y sincronización de manuales |
 
-Este ejemplo guarda un rol de usuario llamado `verificador`. Cambia el proveedor si usas otro y elige un nombre libre.
+> **`must_differ_from`:** si `coder` usa un proveedor y tienes más de un proveedor instalado, `reviewer` y `auditor` buscan automáticamente un proveedor distinto para evitar que el mismo modelo revise su propio código. Si solo hay un proveedor disponible, Poimen lo indica con una nota y continúa con él.
+
+## Crear y editar roles propios
+
+Desde la CLI (guarda en tu configuración de usuario por defecto, o añade `--project` para `.poimen/config.toml`):
 
 ```bash
-poimen role create verificador --vendor codex --permission-ceiling ask --skill write-tests
+poimen role create verificador \
+  --vendor codex \
+  --permission-ceiling ask \
+  --read-only \
+  --skill write-tests \
+  --prompt "Comprueba regresiones y casos límite."
+
 poimen role show verificador
+poimen role add-skill verificador debug
+poimen role remove-skill verificador debug
+poimen role delete verificador
 poimen config check
 ```
 
-## Compartir un rol
+También puedes crear roles desde la TUI con `:role new verificador codex write-tests` o `:role add-skill verificador debug`.
 
-```sh
+## Copiar, exportar e importar con vista previa (`catalog`)
+
+El comando `poimen catalog` (y `:catalog` en la TUI) aplica un flujo de **revisión antes de escribir** mediante recibo SHA-256:
+
+```bash
+# Exportar en origen
 poimen catalog export role verificador verificador.role.toml
+
+# Previsualizar importación en destino
 poimen catalog import role verificador.role.toml
+# Revisa permisos y orígenes en `lines`; si estás de acuerdo, confirma con el recibo:
+poimen catalog import role verificador.role.toml --accept <RECEIPT>
 ```
 
-Ejecuta la primera orden en el origen y la segunda en el destino. El archivo debe ser nuevo. Revisa sus instrucciones antes de compartirlo e instala las skills que necesita. La importación devuelve `waiting`. Lee los permisos y orígenes en `lines`. Si estás de acuerdo, repite el comando añadiendo `--accept` y el valor de `receipt`. `saved` confirma el guardado.
+En la TUI:
+- `:catalog import role verificador.role.toml` → revisa el modal y pulsa `y` para guardar o `Esc` para cancelar.
+- `:catalog copy role tester qa` → crea una variante segura: **desactiva `can_spawn`, baja `lead` a `worker` y limita `permission_ceiling` a `edit`**.
+- `:catalog show role qa` → muestra la resolución final y qué capa ganó (`project > user Lua > user TOML > built-in`).
 
-En la TUI abre `:catalog import role verificador.role.toml` y pulsa `y` para guardar o `Esc` para cancelar. Puedes crear una variante con `:catalog copy role tester qa`. La copia desactiva la delegación, limita el techo a `edit` y retira la prioridad `lead` si la tenía.
+Si un lote de importación intenta elevar permisos de un rol existente o referencia una skill inexistente, **se rechaza el lote completo** sin modificar el archivo anterior.
 
-Usa `:catalog show role qa` para comprobar el resultado. Los campos se resuelven desde el proyecto, Lua del usuario, TOML del usuario y los valores integrados, en ese orden. Si un rol del lote eleva permisos o hace referencia a una skill desconocida se rechaza el lote completo.
+*(Para scripts antiguos, `poimen role export` y `poimen role import ARCHIVO [--preview]` siguen disponibles.)*
 
-El comando anterior `poimen role import ARCHIVO` sigue guardando directamente los nombres nuevos y pide revisión si alguno se repite. Añade `--preview` para revisar siempre.
+## Exigir capacidades obligatorias (`required_capabilities`)
 
-## Pedir una función obligatoria
-
-Si un rol necesita instrucciones por archivo, añade una sección como esta a `~/.config/poimen/config.toml`, debajo de `schema_version = 1`. Usa un nombre de rol libre.
+Si un rol requiere entrega de instrucciones por archivo (por ejemplo para auditorías reproducibles o flujos), añádelo en `~/.config/poimen/config.toml`:
 
 ```toml
 [roles.inspector]
@@ -50,13 +73,11 @@ skills = ["code-review"]
 prompt = "Analiza los cambios y explica los riesgos."
 ```
 
-Comprueba la configuración con `poimen config check`. Abre la paleta con `Ctrl-b :` y escribe `spawn inspector Revisar los cambios`. También puedes ejecutar `poimen spawn inspector "Revisar los cambios"` desde una shell.
+Antes de crear el worktree, la pestaña o la terminal, Poimen verifica que el proveedor seleccionado (o su `fallback`) tenga todas las `required_capabilities`. Si no las tiene, detiene el lanzamiento con `missing_capability`. Un proyecto puede añadir requisitos obligatorios a un rol existente, pero nunca quitar los que definió el usuario.
 
-Si ves `missing_capability`, compara `required_capabilities` en `poimen role show inspector` con `capabilities` en `poimen vendor list`. Elige un proveedor compatible. Poimen se detiene antes de crear la pestaña del agente. Un proyecto puede añadir requisitos a un rol de usuario y debe conservar los que ya tenía.
+## Trabajar en un worktree Git aislado
 
-## Trabajar en una copia de Git
-
-Desde un repositorio con al menos un commit, prueba con un nombre de agente libre.
+Cuando un rol tiene `worktree = true` (como `coder`), Poimen crea automáticamente una copia de trabajo independiente antes de abrir la terminal:
 
 ```bash
 poimen spawn coder --vendor simulator --name cambios "Revisar el alcance"
@@ -64,16 +85,17 @@ poimen agent list
 git worktree list
 ```
 
-Busca `worktree` y `worktree_branch` en la respuesta de `spawn`. La copia parte del commit actual. Los cambios locales sin confirmar permanecen en la carpeta original. En la TUI abre `Ctrl-b :` y escribe `spawn coder` para usar el proveedor configurado para ese rol.
+- El worktree se crea en `<padre_del_repo>/_worktrees/poimen-<slug>` sobre la rama `poimen/<slug>` partiendo de **`HEAD`** (tus cambios sin confirmar se quedan intactos en tu carpeta original).
+- Si falla el arranque del agente, Poimen retira el worktree recién creado de forma segura (sin borrar nada que tenga cambios o commits).
+- Si aparece `worktree_failed`, comprueba que Git está disponible y que el repositorio tiene al menos un commit.
+- Fuera de un repositorio Git, el rol trabaja en el directorio actual. Para forzar la carpeta original dentro de un repo, pasa `--no-worktree`.
 
-Si aparece `worktree failed` o `worktree_failed`, revisa `git status`, `git worktree list` y el directorio `_worktrees` situado junto al repositorio. Confirma que Git está disponible y que el proyecto tiene un primer commit. Poimen se detiene antes de abrir la pestaña del agente.
+## Qué controlan los permisos de un rol
 
-Fuera de un repositorio, el rol trabaja en el directorio actual. Si quieres usar la carpeta original dentro de Git, añade `--no-worktree` a `poimen spawn`.
+- **`permission_ceiling` (`deny`, `ask`, `edit`, `full`):** define el límite máximo del rol. En [conversaciones ACP](https://github.com/poimEngine/poimen/wiki/Conversaciones-y-hilos) se aplica directamente al modo ACP del agente; en delegación (`agent coord delegate`) los hijos heredan la intersección más restrictiva; en agentes PTY orienta la política de Poimen y debes comprobar qué permisos aplica la CLI del proveedor.
+- **Candado `[RO]` (`read_only_default`):** bloquea tu teclado en el panel de la TUI para observar sin interrumpir (`Ctrl-b l` alterna a `[RW]`). No limita lo que el proceso puede leer o escribir en disco bajo tu cuenta Unix.
+- **Reglas de proyecto (`.poimen/config.toml`):** un repositorio puede añadir roles nuevos (con techo máximo `edit`) o endurecer roles existentes, pero **nunca puede** activar `can_spawn`, conceder `lead`, elevar `permission_ceiling`, quitar `worktree` ni alterar el `prompt` o `must_differ_from` de un rol ya definido por el usuario.
 
-## Qué protegen los controles
+---
 
-`permission_ceiling` expresa el límite configurado para el rol. Sus valores son `deny`, `ask`, `edit` y `full`. Comprueba qué permisos aplica realmente el proveedor. Un rol con `worktree` puede usar una copia de trabajo separada del repositorio.
-
-El candado `[RO]` evita que envíes teclas por accidente al proceso. Para intervenir, pulsa `Ctrl-b l` y comprueba el indicador `[RW]`. Este candado solo controla tu entrada en el panel. El programa mantiene sus propios permisos de acceso a archivos.
-
-[Asignar una skill](https://github.com/poimEngine/poimen/wiki/Skills) · [Revisar el árbol de trabajo](https://github.com/poimEngine/poimen/wiki/Git) · [Combinar roles](https://github.com/poimEngine/poimen/wiki/Patrones)
+**Siguientes pasos** · [Skills e instrucciones](https://github.com/poimEngine/poimen/wiki/Skills) · [Cambios en Git](https://github.com/poimEngine/poimen/wiki/Git) · [Equipos y flujos](https://github.com/poimEngine/poimen/wiki/Patrones)

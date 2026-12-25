@@ -1,36 +1,45 @@
 **[Inicio de Poimen](https://github.com/poimEngine/poimen/wiki/Home)**
 
-### Para empezar
+### Empezar
 
-- [Instalar](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen)
+- [Instalar Poimen](https://github.com/poimEngine/poimen/wiki/Instalar-Poimen)
 - [Tu primera sesión](https://github.com/poimEngine/poimen/wiki/Primera-sesion)
+- [Arquitectura y seguridad](https://github.com/poimEngine/poimen/wiki/Arquitectura-y-seguridad)
 
-### Terminal
+### Terminal y proyecto
 
 - [Espacios, pestañas y paneles](https://github.com/poimEngine/poimen/wiki/Espacios-y-paneles)
-- [Desconectar y volver](https://github.com/poimEngine/poimen/wiki/Sesiones)
-- [Procesos y memoria](https://github.com/poimEngine/poimen/wiki/Tareas)
-- [Revisar cambios en Git](https://github.com/poimEngine/poimen/wiki/Git)
+- [Sesiones persistentes](https://github.com/poimEngine/poimen/wiki/Sesiones)
+- [Procesos, memoria y validación](https://github.com/poimEngine/poimen/wiki/Tareas)
+- [Cambios en Git](https://github.com/poimEngine/poimen/wiki/Git)
+- [Pull requests](https://github.com/poimEngine/poimen/wiki/Pull-requests)
 
-### Agentes
+### Agentes de IA
 
-- [Iniciar un agente](https://github.com/poimEngine/poimen/wiki/Agentes)
+- [Proveedores y adaptadores](https://github.com/poimEngine/poimen/wiki/Proveedores)
+- [Conversaciones ACP (hilos)](https://github.com/poimEngine/poimen/wiki/Conversaciones-y-hilos)
+- [Agentes en terminal](https://github.com/poimEngine/poimen/wiki/Agentes)
 - [Roles y permisos](https://github.com/poimEngine/poimen/wiki/Roles)
-- [Crear y asignar skills](https://github.com/poimEngine/poimen/wiki/Skills)
-- [Lanzar un equipo](https://github.com/poimEngine/poimen/wiki/Patrones)
-- [Seguir el trabajo y responder](https://github.com/poimEngine/poimen/wiki/Trabajo)
+- [Skills e instrucciones](https://github.com/poimEngine/poimen/wiki/Skills)
+- [Equipos y flujos](https://github.com/poimEngine/poimen/wiki/Patrones)
+- [Consola de trabajo](https://github.com/poimEngine/poimen/wiki/Trabajo)
 - [Mensajes y esperas](https://github.com/poimEngine/poimen/wiki/Mensajes)
-- [Delegar con la CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion)
+- [Coordinación por CLI y MCP](https://github.com/poimEngine/poimen/wiki/Coordinacion)
 
-### Ajustes
+### Varios equipos
 
-- [TOML y Lua](https://github.com/poimEngine/poimen/wiki/Configuracion)
-- [Plugins](https://github.com/poimEngine/poimen/wiki/Plugins)
-- [Acceso por SSH](https://github.com/poimEngine/poimen/wiki/Equipos-remotos)
+- [Red entre equipos (mesh)](https://github.com/poimEngine/poimen/wiki/Red-y-mesh)
+- [Acceso por SSH y WireGuard](https://github.com/poimEngine/poimen/wiki/Equipos-remotos)
+
+### Ajustes y extensiones
+
+- [Configuración (TOML y Lua)](https://github.com/poimEngine/poimen/wiki/Configuracion)
+- [Plugins locales en Lua](https://github.com/poimEngine/poimen/wiki/Plugins)
+- [SDK, archivos y protocolo](https://github.com/poimEngine/poimen/wiki/SDK-y-protocolo)
 
 ### Referencia
 
-- [Atajos de teclado](https://github.com/poimEngine/poimen/wiki/Atajos)
-- [Comandos de la CLI](https://github.com/poimEngine/poimen/wiki/Comandos)
+- [Atajos de teclado y TUI](https://github.com/poimEngine/poimen/wiki/Atajos)
+- [Referencia completa de la CLI](https://github.com/poimEngine/poimen/wiki/Comandos)
 - [Archivos y directorios](https://github.com/poimEngine/poimen/wiki/Archivos)
 - [Preguntas frecuentes](https://github.com/poimEngine/poimen/wiki/Preguntas-frecuentes)
